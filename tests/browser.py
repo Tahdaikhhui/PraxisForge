@@ -29,6 +29,8 @@ try:
         assert page.locator(".heroArt img").evaluate("e=>e.complete && e.naturalWidth>0")
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
         page.locator('nav a[href="#lab"]').click()
+        assert page.locator("#missions article").count()==44
+        page.locator("#track").select_option("analytics")
         assert page.locator("#missions article").count()==4
         page.locator("#language").click()
         assert page.locator("#track").input_value()=="analytics"
@@ -37,10 +39,7 @@ try:
         page.locator("#status").select_option("passed")
         assert page.locator("#missions article").count()==0
         page.locator("#clearFilters").click()
-        assert page.locator("#missions article").count()==444
-        page.locator("#track").select_option("analytics")
-        assert page.locator("#missions article").count()==4
-        page.locator("#track").select_option("")
+        assert page.locator("#missions article").count()==44
         page.locator("#search").fill("DNS")
         assert page.locator("#missions article").count()==1
         page.locator("#search").fill("")
