@@ -1,0 +1,5 @@
+"use strict";
+const CACHE="praxisforge-shell-2",FILES=["./","./index.html","./style.css","./src/content.js","./src/engine.js","./src/app.js","./manifest.webmanifest","./assets/mark.svg","./assets/icon-192.svg","./assets/icon-512.svg"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("praxisforge-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;const scope=new URL(self.registration.scope),u=new URL(e.request.url);if(!u.pathname.startsWith(scope.pathname))return;if(e.request.mode==="navigate"){e.respondWith(caches.open(CACHE).then(c=>c.match(new URL("./index.html",scope))).then(r=>r||fetch(e.request)));return;}e.respondWith(caches.open(CACHE).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)));});

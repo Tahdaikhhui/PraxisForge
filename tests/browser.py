@@ -1,0 +1,80 @@
+"""Real Chromium browser, download, persistence, bilingual and offline smoke tests."""
+import json, os, subprocess, sys, time
+from pathlib import Path
+from urllib.request import urlopen
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"validation-artifacts"
+OUT.mkdir(exist_ok=True)
+URL="http://127.0.0.1:8765/"
+proc=subprocess.Popen([sys.executable,"-m","http.server","8765","--bind","127.0.0.1"],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+try:
+    for _ in range(30):
+        try:
+            with urlopen(URL,timeout=1): break
+        except OSError: time.sleep(.2)
+    else: raise RuntimeError("Local server failed")
+    with sync_playwright() as p:
+        b=p.chromium.launch(headless=True)
+        c=b.new_context(viewport={"width":1440,"height":960},accept_downloads=True)
+        page=c.new_page()
+        errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto(URL)
+        page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
+        page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
+        page.locator('nav a[href="#lab"]').click()
+        assert page.locator("#missions article").count()==15
+        page.locator("#search").fill("DNS")
+        assert page.locator("#missions article").count()==1
+        page.locator("#search").fill("")
+        page.locator('#missions a[href="#case/net-01"]').click()
+        page.locator('input[name="choice"]').nth(1).check()
+        page.get_by_role("button",name="Submit decision").click()
+        page.get_by_role("button",name="Continue to next task").click()
+        page.locator('input[name="choice"]').nth(2).check()
+        page.get_by_role("button",name="Submit assessment").click()
+        page.get_by_role("button",name="View result").click()
+        assert page.get_by_text("Result: 100%").is_visible()
+        page.goto(URL+"#case/lab-network-01")
+        page.get_by_role("button",name="Reconnect cable (simulated)").click()
+        assert "Blocked actions: 1" in page.locator("#caseContent").inner_text()
+        page.get_by_role("button",name="Inspect adapter and cable").click()
+        page.get_by_role("button",name="Reconnect cable (simulated)").click()
+        page.get_by_role("button",name="Test intranet service").click()
+        page.get_by_role("button",name="Record diagnosis and verified outcome").click()
+        page.locator("#handoffNote").fill("Loose cable reconnected; intranet verified with employee.")
+        page.screenshot(path=str(OUT/"simulation-desktop.png"),full_page=True)
+        page.get_by_role("button",name="Submit simulation").click()
+        assert page.get_by_text("Result: 90%").is_visible()
+        page.get_by_role("link",name="View skill passport").click()
+        assert page.get_by_text("The disconnected workstation · 100%").is_visible()
+        assert page.get_by_text("Restore a workstation connection · 90%").is_visible()
+        with page.expect_download() as d: page.locator("#backup").click()
+        data=json.loads(Path(d.value.path()).read_text())
+        assert len(data["attempts"])==2
+        d.value.save_as(str(OUT/"training-progress.json"))
+        with page.expect_download() as d: page.locator("#portfolio").click()
+        assert "Not an independently verified credential" in Path(d.value.path()).read_text()
+        d.value.save_as(str(OUT/"training-portfolio.txt"))
+        page.locator("#language").click()
+        assert page.locator("html").get_attribute("lang")=="bn"
+        assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
+        page.locator("#theme").click()
+        assert page.locator("html").get_attribute("data-theme")=="light"
+        page.set_viewport_size({"width":390,"height":844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        page.screenshot(path=str(OUT/"passport-mobile-bangla.png"),full_page=True)
+        page.wait_for_function("!!navigator.serviceWorker.controller")
+        c.set_offline(True)
+        page.reload()
+        assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
+        page.locator('nav a[href="#lab"]').click()
+        assert page.locator("#missions article").count()==15
+        assert not errors,errors
+        b.close()
+    (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, Bangla, mobile and offline reload"},indent=2))
+    print("PASS: real browser; 15 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
+finally:
+    proc.terminate()
+    proc.wait(timeout=5)
