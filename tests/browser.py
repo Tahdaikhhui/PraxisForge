@@ -25,9 +25,9 @@ try:
         assert page.locator("#departments article").count()==8
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==36
+        assert page.locator("#missions article").count()==44
         page.locator("#track").select_option("analytics")
-        assert page.locator("#missions article").count()==3
+        assert page.locator("#missions article").count()==4
         page.locator("#track").select_option("")
         page.locator("#search").fill("DNS")
         assert page.locator("#missions article").count()==1
@@ -54,9 +54,24 @@ try:
         page.get_by_role("link",name="View skill passport").click()
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
         assert page.get_by_text("Restore a workstation connection · 90%").is_visible()
+        page.goto(URL+"#case/da-work-01")
+        page.locator("#work-net").fill("320")
+        page.locator("#work-orders").fill("4")
+        page.locator("#work-mean").fill("90")
+        page.get_by_role("button",name="Submit deliverable").click()
+        assert page.get_by_text("Result: 67%").is_visible()
+        page.get_by_role("button",name="Try again").click()
+        page.locator("#work-net").fill("320")
+        page.locator("#work-orders").fill("4")
+        page.locator("#work-mean").fill("80")
+        page.screenshot(path=str(OUT/"practical-deliverable.png"),full_page=True)
+        page.get_by_role("button",name="Submit deliverable").click()
+        assert page.get_by_text("Result: 100%").is_visible()
+        page.get_by_role("link",name="View skill passport").click()
+        assert page.get_by_text("Build a clean sales KPI · 100%").is_visible()
         with page.expect_download() as d: page.locator("#backup").click()
         data=json.loads(Path(d.value.path()).read_text())
-        assert len(data["attempts"])==2
+        assert len(data["attempts"])==4
         d.value.save_as(str(OUT/"training-progress.json"))
         with page.expect_download() as d: page.locator("#portfolio").click()
         assert "Not an independently verified credential" in Path(d.value.path()).read_text()
@@ -67,7 +82,7 @@ try:
         page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme")=="light"
         page.set_viewport_size({"width":390,"height":844})
-        for view in ["#passport","#home","#lab","#case/da-lab-01"]:
+        for view in ["#passport","#home","#lab","#case/da-lab-01","#case/da-work-01"]:
             page.goto(URL+view)
             page.screenshot(path=str(OUT/("mobile-"+view[1:].replace("/","-")+".png")),full_page=True)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])")
@@ -78,11 +93,11 @@ try:
         page.reload()
         assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==36
+        assert page.locator("#missions article").count()==44
         assert not errors,errors
         b.close()
     (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, Bangla, mobile and offline reload"},indent=2))
-    print("PASS: real browser; 36 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
+    print("PASS: real browser; 44 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
 finally:
     proc.terminate()
     proc.wait(timeout=5)

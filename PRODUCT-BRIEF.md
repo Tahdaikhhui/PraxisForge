@@ -16,3 +16,5 @@ Maintain compatibility with existing progress, real release tests, content inven
 
 ## Expanded release
 Eight introductory internship tracks, 36 original missions. Next: richer role-specific artifact submissions, scenario authoring, reviewed rubrics, accessibility audit and consent-based learner pilots. Valuation remains a hypothesis until market evidence exists.
+
+Structured deliverables are now separate missions: IT support records, incident triage, procurement reconciliation, sales metrics, QA test reports, communication handoffs, cash reconciliation and research comparisons. Next milestone: deeper variable datasets, capstone rubrics, accessible scenario authoring, independent pilot validation.

@@ -2,7 +2,7 @@
 
 **Learn. Practice. Prove.**
 
-An offline-first, bilingual educational workspace for realistic professional practice. Eight active internship tracks contain 26 original two-decision cases (52 assessed decisions) and 10 stateful four-goal simulations (40 objective goals). All evidence is synthetic. No submitted code or real system commands run.
+An offline-first, bilingual educational workspace for realistic professional practice. Eight active internship tracks contain 26 decision cases (52 assessed decisions), 10 stateful simulations (40 objective goals), and 8 structured deliverables (24 assessed fields). All evidence is synthetic. No submitted code or real system commands run.
 
 ## Try locally
 
@@ -29,3 +29,6 @@ Install Playwright 1.51.0 and Chromium, then `python tests/browser.py`. CI uploa
 ## Limits
 
 The academy is a bounded educational simulation, not a real remote desktop or employer-certified assessment. Local evidence can be edited by its owner; imported objective scores are recomputed, not independently authenticated. No server accounts, AI mentor, institutional portal, employer endorsements, live terminal, billing, or commercial valuation are implemented. All eight tracks contain introductory practice cases and projects; these are not employment, accredited internships or complete career qualifications. See [product roadmap](PRODUCT-BRIEF.md) and [security policy](SECURITY.md).
+
+## Practical work submissions
+Each department now has an independent structured deliverable. Numeric calculations require actual input; choice fields require evidence-based selection. Scores are recalculated from stored field values, including on import. No free-form writing is automatically graded. Previous 36 missions retain their scoring and IDs.

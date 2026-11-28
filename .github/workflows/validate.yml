@@ -21,6 +21,7 @@ jobs:
           node --test tests/engine.test.cjs
           node --check src/content.js
           node --check src/expansion.js
+          node --check src/practical.js
           node --check src/engine.js
           node --check src/app.js
           node --check sw.js
