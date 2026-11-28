@@ -28,6 +28,14 @@ try:
         assert page.locator("html").get_attribute("data-theme")=="light"
         assert page.locator(".heroArt img").evaluate("e=>e.complete && e.naturalWidth>0")
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
+        page.locator('nav a[href="#curriculum"]').click()
+        assert page.locator("#curriculumContent article").count()==8
+        page.locator('#curriculumContent a[href="#curriculum/analytics"]').click()
+        assert page.get_by_text("Worked example").is_visible()
+        assert page.locator(".path-row").count()==4
+        page.screenshot(path=str(OUT/"curriculum-desktop.png"),full_page=True)
+        page.locator(".path-row a[href=\"#case/da-work-01\"]").click()
+        assert page.locator("#work-net").is_visible()
         page.locator('nav a[href="#lab"]').click()
         assert page.locator("#missions article").count()==44
         page.locator("#track").select_option("analytics")
@@ -100,7 +108,7 @@ try:
         assert page.locator("#passportContent").is_visible()
         page.emulate_media(media="screen")
         page.set_viewport_size({"width":390,"height":844})
-        for view in ["#passport","#home","#lab","#case/da-lab-01","#case/da-work-01"]:
+        for view in ["#passport","#home","#lab","#curriculum/analytics","#case/da-lab-01","#case/da-work-01"]:
             page.goto(URL+view)
             page.screenshot(path=str(OUT/("mobile-"+view[1:].replace("/","-")+".png")),full_page=True)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])")
@@ -112,6 +120,8 @@ try:
         assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
         assert page.locator("#missions article").count()==44
+        page.goto(URL+"#curriculum/analytics")
+        assert page.locator(".path-row").count()==4
         assert not errors,errors
         b.close()
     (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, Bangla, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))

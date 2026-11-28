@@ -35,3 +35,6 @@ Each department now has an independent structured deliverable. Numeric calculati
 
 ## Fieldwork Journal interface
 A light-first ivory, plum and terracotta visual identity with eight department accent colors, original SVG illustration, dark aubergine alternative, progress-status filter, track context, keyboard-operable restore control and printable skill passport. Existing theme preferences and learner progress are preserved. The site uses only local assets. GitHub Pages deployment requires the owner to enable Settings → Pages → Source: GitHub Actions once; the workflow token cannot create a Pages site (previous publish attempts returned 403). The application is tested at /PraxisForge/ rather than only the web root.
+
+## Apprenticeship curriculum
+Eight original bilingual field guides with three learning objectives per track, worked examples, professional work products, and direct links to the ordered decision, simulation and deliverable paths. These are eight teaching guides, not eight additional scored missions. Existing 44 missions and progress remain intact.

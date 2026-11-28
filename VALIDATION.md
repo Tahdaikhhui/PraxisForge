@@ -13,3 +13,6 @@ Eight new missions, 24 objective fields, 44 total missions. Four additional engi
 
 ## Fieldwork Journal redesign
 Keeps 44 missions and all scoring unchanged. New browser coverage: relative-path deployment under /PraxisForge/, initial light theme, illustration loading, filter preservation across language switches, progress-status filtering, print layout, mobile overflow and offline reload. Verify the actual CI result. Public hosting requires owner activation; do not report the site live without a successful deployment.
+
+## Curriculum increment
+23 engine/content tests, including all eight guide schemas; browser coverage includes curriculum routes, direct practical mission navigation, mobile and offline access. Prior Fieldwork release succeeded in run 46166854483. Hosting still depends on owner Pages activation. Verify new run before promotion.
