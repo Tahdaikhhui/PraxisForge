@@ -20,6 +20,7 @@ jobs:
         run: |
           node --test tests/engine.test.cjs
           node --check src/content.js
+          node --check src/expansion.js
           node --check src/engine.js
           node --check src/app.js
           node --check sw.js
@@ -44,3 +45,33 @@ jobs:
           path: validation-artifacts/
           if-no-files-found: warn
           retention-days: 14
+  publish:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - run: |
+          mkdir -p public
+          cp -r index.html style.css sw.js manifest.webmanifest assets src public/
+          touch public/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment

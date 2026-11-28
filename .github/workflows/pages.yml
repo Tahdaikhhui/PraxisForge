@@ -1,33 +1,10 @@
-name: Deploy verified PraxisForge to GitHub Pages
+name: Manual deployment guidance
 on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: false
 jobs:
-  publish:
+  guidance:
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node --test tests/engine.test.cjs
-      - uses: actions/configure-pages@v5
-      - run: |
-          mkdir -p public
-          cp -r index.html style.css sw.js manifest.webmanifest assets src public/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-      - uses: actions/deploy-pages@v4
-        id: deployment
+      - run: echo "Run PraxisForge release validation on main. Its publish job deploys only after verification passes."

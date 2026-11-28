@@ -2,7 +2,7 @@
 
 **Learn. Practice. Prove.**
 
-An offline-first, bilingual educational workspace for realistic professional practice. The initial IT support department contains 12 original two-decision cases (24 assessed decisions) and 3 stateful four-goal simulations (12 objective goals). All evidence is synthetic. No submitted code or real system commands run.
+An offline-first, bilingual educational workspace for realistic professional practice. Eight active internship tracks contain 26 original two-decision cases (52 assessed decisions) and 10 stateful four-goal simulations (40 objective goals). All evidence is synthetic. No submitted code or real system commands run.
 
 ## Try locally
 
@@ -10,7 +10,7 @@ Install Python 3 and run `python -m http.server 8765 --bind 127.0.0.1` in the re
 
 ## Deployment
 
-Static site: upload index.html, style.css, sw.js, manifest.webmanifest, assets/ and src/ to a static HTTPS host. For GitHub Pages select Settings → Pages → Source: GitHub Actions, then run the Pages workflow. Public deployment has not been assumed or enabled by this commit.
+Static site: upload index.html, style.css, sw.js, manifest.webmanifest, assets/ and src/ to a static HTTPS host. For GitHub Pages select Settings → Pages → Source: GitHub Actions, then run PraxisForge release validation on main. Its publish job runs only after verification passes. If Pages activation is not permitted to the workflow token, enable Pages in repository settings.
 
 ## What works
 
@@ -28,4 +28,4 @@ Install Playwright 1.51.0 and Chromium, then `python tests/browser.py`. CI uploa
 
 ## Limits
 
-The first IT support lab is a bounded educational simulation, not a real remote desktop or employer-certified assessment. Local evidence can be edited by its owner; imported objective scores are recomputed, not independently authenticated. No server accounts, AI mentor, institutional portal, employer endorsements, live terminal, billing, or commercial valuation are implemented. The other seven departments are explicitly roadmap-only. See [product roadmap](PRODUCT-BRIEF.md) and [security policy](SECURITY.md).
+The academy is a bounded educational simulation, not a real remote desktop or employer-certified assessment. Local evidence can be edited by its owner; imported objective scores are recomputed, not independently authenticated. No server accounts, AI mentor, institutional portal, employer endorsements, live terminal, billing, or commercial valuation are implemented. All eight tracks contain introductory practice cases and projects; these are not employment, accredited internships or complete career qualifications. See [product roadmap](PRODUCT-BRIEF.md) and [security policy](SECURITY.md).

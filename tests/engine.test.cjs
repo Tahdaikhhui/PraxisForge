@@ -1,7 +1,7 @@
-const test=require("node:test"),assert=require("node:assert/strict");require("../src/content.js");require("../src/engine.js");const P=globalThis.PF,E=globalThis.PF_ENGINE,ds=P.missions.filter(m=>m.kind==="decision"),ss=P.missions.filter(m=>m.kind==="simulation");
-test("inventory: 12 decision cases, 3 stateful simulations, unique IDs",()=>{assert.equal(ds.length,12);assert.equal(ss.length,3);assert.equal(new Set(P.missions.map(m=>m.id)).size,15)});
+const test=require("node:test"),assert=require("node:assert/strict");require("../src/content.js");require("../src/expansion.js");require("../src/engine.js");const P=globalThis.PF,E=globalThis.PF_ENGINE,ds=P.missions.filter(m=>m.kind==="decision"),ss=P.missions.filter(m=>m.kind==="simulation");
+test("inventory: 26 decision cases, 10 stateful simulations, unique IDs",()=>{assert.equal(ds.length,26);assert.equal(ss.length,10);assert.equal(new Set(P.missions.map(m=>m.id)).size,36)});
 test("every mission has English and Bangla titles and briefs",()=>{for(const m of P.missions)for(const k of ["title","brief"])assert.ok(m[k].en&&m[k].bn)});
-test("legacy v1 answer indexes preserved",()=>{const expected=[[1,2],[0,1],[2,1],[1,0],[2,0],[1,2],[0,1],[0,1],[2,0],[1,2],[1,0],[2,0]];assert.deepEqual(ds.map(m=>m.steps.map(s=>s.correct)),expected)});
+test("legacy v1 answer indexes preserved",()=>{const expected=[[1,2],[0,1],[2,1],[1,0],[2,0],[1,2],[0,1],[0,1],[2,0],[1,2],[1,0],[2,0]];assert.deepEqual(ds.slice(0,12).map(m=>m.steps.map(s=>s.correct)),expected)});
 test("all decision answers bilingual, scored exactly",()=>{for(const m of ds){assert.equal(m.steps.length,2);for(const s of m.steps){assert.equal(s.options.length,3);assert.ok(s.options.every(o=>o.en&&o.bn));assert.ok(s.explanation.en&&s.explanation.bn&&s.hint.en&&s.hint.bn);}assert.equal(E.assess(m.id,m.steps.map(s=>s.correct)).score,100)}});
 test("partial and wrong answers",()=>{assert.equal(E.assess("net-01",[1,0]).score,50);assert.equal(E.assess("net-01",[0,0]).score,0)});
 test("malformed choices rejected",()=>{for(const a of [[1],[1,9],["1",2]])assert.throws(()=>E.assess("net-01",a));assert.throws(()=>E.assess("bad",[1,2]))});
@@ -16,3 +16,6 @@ test("best evidence and skill counts",()=>{let d=E.record(E.empty(),"net-01",[1,
 test("invalid imports rejected without mutating input",()=>{assert.throws(()=>E.normalize({schema:2,attempts:[]}));assert.throws(()=>E.normalize({schema:1,attempts:[{id:"net-01",date:"bad",answers:[1,2]}]}));assert.throws(()=>E.normalize({schema:1,attempts:Array(1001).fill({})}))});
 
 test("blocked prerequisite never claims successful recovery",()=>{const r=E.replay("lab-network-01",["reconnect"]);assert.equal(r.history[0].allowed,false);assert.match(r.history[0].output.en,/Blocked:/);assert.equal(r.state.length,0)});
+
+test("all eight tracks have decision cases and working project simulations",()=>{assert.equal(Object.keys(P.departments).length,8);for(const id of Object.keys(P.departments)){const ms=P.missions.filter(m=>m.department===id);assert.ok(ms.filter(m=>m.kind==="decision").length>=2);assert.ok(ms.some(m=>m.kind==="simulation"));}for(const m of P.missions)assert.ok(P.departments[m.department]&&P.skills[m.skill])});
+test("quantitative cases use correct calculations",()=>{for(const [id,correct] of [["da-01","15%"],["fn-01","-$400"],["fn-02","$120 (15%)"]]){const q=P.missions.find(m=>m.id===id).steps[0];assert.equal(q.options[q.correct].en,correct)}});

@@ -22,9 +22,13 @@ try:
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(URL)
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
+        assert page.locator("#departments article").count()==8
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==15
+        assert page.locator("#missions article").count()==36
+        page.locator("#track").select_option("analytics")
+        assert page.locator("#missions article").count()==3
+        page.locator("#track").select_option("")
         page.locator("#search").fill("DNS")
         assert page.locator("#missions article").count()==1
         page.locator("#search").fill("")
@@ -63,18 +67,22 @@ try:
         page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme")=="light"
         page.set_viewport_size({"width":390,"height":844})
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        for view in ["#passport","#home","#lab","#case/da-lab-01"]:
+            page.goto(URL+view)
+            page.screenshot(path=str(OUT/("mobile-"+view[1:].replace("/","-")+".png")),full_page=True)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])")
+        page.goto(URL+"#passport")
         page.screenshot(path=str(OUT/"passport-mobile-bangla.png"),full_page=True)
         page.wait_for_function("!!navigator.serviceWorker.controller")
         c.set_offline(True)
         page.reload()
         assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==15
+        assert page.locator("#missions article").count()==36
         assert not errors,errors
         b.close()
     (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, Bangla, mobile and offline reload"},indent=2))
-    print("PASS: real browser; 15 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
+    print("PASS: real browser; 36 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
 finally:
     proc.terminate()
     proc.wait(timeout=5)

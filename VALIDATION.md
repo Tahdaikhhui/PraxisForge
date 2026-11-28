@@ -1,10 +1,9 @@
-# Initial repository release validation
+# Expanded academy validation
 
-Inventory: 12 bilingual decision missions, 24 objective choices, 3 bilingual simulations, 12 simulated goals. Seven additional departments are roadmap entries only.
+Inventory: eight active internship tracks; 26 original bilingual decision cases, 52 assessed decisions, 10 stateful project simulations, 40 objective goals. All are synthetic practice, not employer-endorsed internships. Previous 15 mission IDs and answer indexes retained; schema 1 backups compatible.
 
-The CI workflow runs 16 Node tests, JavaScript syntax checks, real Chromium interaction and an offline reload. It exercises correct and blocked actions, recovery, submission, exported evidence, bilingual UI, theme, narrow viewport and local persistence. Check the actual workflow result before declaring validation complete. Generated screenshots and exports are synthetic training evidence, not learner statistics.
+The earlier Chromium run failed on mobile Bangla passport width. The hidden file input CSS specificity and bounded grid tracks, fieldsets and controls are corrected; expanded tests check home, mission library, passport and project simulation at 390px. Added track filtering, actual counts, next-case recommendations, track progress and visual refresh. Check actual CI before claiming verification.
 
-Compatibility: legacy mission IDs and answer indexes retained. Schema 1 JSON backups can be imported and scores recomputed. Existing writing is not independently graded. The static app relies on device storage and does not authenticate identity. SVG icons and installability should be tested on additional browsers/devices. Full accessibility, content specialist review, independent security review and learner efficacy studies remain outstanding.
+18 Node tests cover scoring, all project goal sequences, malformed and forged backups, backward compatibility and all eight tracks. CI additionally checks navigation, export, bilingual mobile layouts and offline reload. Publication is gated on CI; Pages activation may require owner permission.
 
-## Changes
-Initial repository release: bilingual mission content and UI, stateful simulation engine, portable evidence, schema-compatible progress, responsive dark/light layouts, offline shell, CI and manual Pages deployment configuration.
+Limits: handoff notes are self-authored and ungraded. No remote code execution, AI mentor, independent assessment, employer accreditation, cloud identity or subscriptions. No commercial valuation or efficacy claim.

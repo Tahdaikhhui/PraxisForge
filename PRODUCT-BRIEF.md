@@ -13,3 +13,6 @@ PraxisForge bridges the gap between theoretical learning and workplace capabilit
 Decision correctness and ordered simulation goal completion are distinct from real workplace proficiency. Simulation score = goal completion percentage minus 10 points per blocked action (penalty capped at 50); full mastery requires every goal and no blocked actions. Handoff writing is self-authored and ungraded. Do not inflate learner metrics or represent local evidence as independently verified.
 
 Maintain compatibility with existing progress, real release tests, content inventory, change log, transparent limitations and deployable artifacts. Add no fake features or credentials.
+
+## Expanded release
+Eight introductory internship tracks, 36 original missions. Next: richer role-specific artifact submissions, scenario authoring, reviewed rubrics, accessibility audit and consent-based learner pilots. Valuation remains a hypothesis until market evidence exists.
