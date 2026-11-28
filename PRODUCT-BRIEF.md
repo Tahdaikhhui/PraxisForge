@@ -1,6 +1,6 @@
 # Product and engineering direction
 
-PraxisForge bridges the gap between theoretical learning and workplace capability, with essential content free and offline-capable. Long-term business ambition: a sustainable educational product with potential to exceed $1m valuation, contingent on measured learning gains, adoption and revenue; no valuation claim.
+PraxisForge bridges the gap between theoretical learning and workplace capability, with essential content free and offline-capable. Long-term business ambition: a sustainable educational product with potential to support a $5m valuation hypothesis, contingent on measured learning gains, adoption and revenue; no valuation claim.
 
 ## Roadmap
 1. IT support: original decision scenarios and stateful simulated workflows; bilingual, persistent and portable practice evidence.
@@ -18,3 +18,25 @@ Maintain compatibility with existing progress, real release tests, content inven
 Eight introductory internship tracks, 36 original missions. Next: richer role-specific artifact submissions, scenario authoring, reviewed rubrics, accessibility audit and consent-based learner pilots. Valuation remains a hypothesis until market evidence exists.
 
 Structured deliverables are now separate missions: IT support records, incident triage, procurement reconciliation, sales metrics, QA test reports, communication handoffs, cash reconciliation and research comparisons. Next milestone: deeper variable datasets, capstone rubrics, accessible scenario authoring, independent pilot validation.
+
+
+## Commercial development gates — $5 million aspiration
+This is a target, not a current valuation, forecast, funding offer or guarantee. Begin with graduate employability and entry-level IT/operations training; expand only after evidence of demand.
+| Gate | Proposed measurable exit criterion |
+| --- | --- |
+| Discovery | 30 learner interviews, 10 educator/employer interviews; document consent and recurring problems |
+| Pilot | 100 consenting learners across 3 independent cohorts; pre/post unfamiliar-task assessment and attrition reporting |
+| Product-market signal | 3 paying institutional pilots with documented renewal intent; monitor activation, completion, retention and cost to serve |
+| Repeatable sales | 20 paying institutions, reliable cohort administration, recurring contracts and measured gross margin |
+| Scale | Illustrative $1m annual recurring revenue with a hypothetical 5x ARR valuation multiple; neither is established or assured |
+
+## Priority engineering backlog
+- P0: certificate eligibility regression tests, stable issued records, accessibility and offline update behavior; local IDs are not verification.
+- P0: publish a transparent learning catalog with explicit prerequisites, workload, rubric and realistic outcomes; no invented placements or accreditation.
+- P1: separate assessment service, authenticated accounts, tenant isolation, consent, data export/deletion, immutable credential issuance and revocation; never trust client-supplied scores.
+- P1: institutional cohort dashboard, educator-reviewed capstones, rubric calibration and anonymized outcome reports.
+- P2: employer-reviewed scenarios, portfolio sharing by consent, accessibility audit, localization quality review and independent learning evaluation.
+- P2: validate recurring institutional contracts before enabling billing; free core remains available. Public GitHub Pages is the demo, not the transactional SaaS backend.
+
+## Commercial hypothesis
+Illustrative annual contract: $10,000 per institution, 100 institutions = $1m ARR before churn, discounts and costs. Validate willingness to pay and procurement cycles before committing. Track paid conversion, renewals, net revenue retention, gross margin, customer acquisition cost and payback; do not report fictional users or revenue. A future financing valuation depends on market conditions, risk, growth and negotiation.
