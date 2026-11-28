@@ -32,3 +32,6 @@ The academy is a bounded educational simulation, not a real remote desktop or em
 
 ## Practical work submissions
 Each department now has an independent structured deliverable. Numeric calculations require actual input; choice fields require evidence-based selection. Scores are recalculated from stored field values, including on import. No free-form writing is automatically graded. Previous 36 missions retain their scoring and IDs.
+
+## Fieldwork Journal interface
+A light-first ivory, plum and terracotta visual identity with eight department accent colors, original SVG illustration, dark aubergine alternative, progress-status filter, track context, keyboard-operable restore control and printable skill passport. Existing theme preferences and learner progress are preserved. The site uses only local assets. GitHub Pages deployment requires the owner to enable Settings → Pages → Source: GitHub Actions once; the workflow token cannot create a Pages site (previous publish attempts returned 403). The application is tested at /PraxisForge/ rather than only the web root.

@@ -10,3 +10,6 @@ Limits: handoff notes are self-authored and ungraded. No remote code execution, 
 
 ## Structured deliverable increment
 Eight new missions, 24 objective fields, 44 total missions. Four additional engine tests (22 total). Browser test adds incorrect numerical submission, retry, correct result, portfolio integration and mobile deliverable checks. Prior 36-mission release passed its 18 engine tests and Chromium/desktop/mobile/Bangla/offline checks in run 46165593318. New increment must be validated separately. Structured fields are locally assessed and not independently authenticated.
+
+## Fieldwork Journal redesign
+Keeps 44 missions and all scoring unchanged. New browser coverage: relative-path deployment under /PraxisForge/, initial light theme, illustration loading, filter preservation across language switches, progress-status filtering, print layout, mobile overflow and offline reload. Verify the actual CI result. Public hosting requires owner activation; do not report the site live without a successful deployment.

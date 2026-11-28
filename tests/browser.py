@@ -1,13 +1,15 @@
 """Real Chromium browser, download, persistence, bilingual and offline smoke tests."""
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, time, tempfile
 from pathlib import Path
 from urllib.request import urlopen
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"validation-artifacts"
 OUT.mkdir(exist_ok=True)
-URL="http://127.0.0.1:8765/"
-proc=subprocess.Popen([sys.executable,"-m","http.server","8765","--bind","127.0.0.1"],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+SERVE=tempfile.TemporaryDirectory()
+(Path(SERVE.name)/"PraxisForge").symlink_to(ROOT,target_is_directory=True)
+URL="http://127.0.0.1:8765/PraxisForge/"
+proc=subprocess.Popen([sys.executable,"-m","http.server","8765","--bind","127.0.0.1"],cwd=SERVE.name,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 try:
     for _ in range(30):
         try:
@@ -23,9 +25,19 @@ try:
         page.goto(URL)
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
+        assert page.locator("html").get_attribute("data-theme")=="light"
+        assert page.locator(".heroArt img").evaluate("e=>e.complete && e.naturalWidth>0")
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==44
+        assert page.locator("#missions article").count()==4
+        page.locator("#language").click()
+        assert page.locator("#track").input_value()=="analytics"
+        page.locator("#language").click()
+        assert page.locator("#missions article").count()==4
+        page.locator("#status").select_option("passed")
+        assert page.locator("#missions article").count()==0
+        page.locator("#clearFilters").click()
+        assert page.locator("#missions article").count()==444
         page.locator("#track").select_option("analytics")
         assert page.locator("#missions article").count()==4
         page.locator("#track").select_option("")
@@ -80,7 +92,14 @@ try:
         assert page.locator("html").get_attribute("lang")=="bn"
         assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
         page.locator("#theme").click()
+        assert page.locator("html").get_attribute("data-theme")=="dark"
+        page.screenshot(path=str(OUT/"passport-dark.png"),full_page=True)
+        page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme")=="light"
+        page.emulate_media(media="print")
+        assert not page.locator("header").is_visible()
+        assert page.locator("#passportContent").is_visible()
+        page.emulate_media(media="screen")
         page.set_viewport_size({"width":390,"height":844})
         for view in ["#passport","#home","#lab","#case/da-lab-01","#case/da-work-01"]:
             page.goto(URL+view)
@@ -96,8 +115,9 @@ try:
         assert page.locator("#missions article").count()==44
         assert not errors,errors
         b.close()
-    (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, Bangla, mobile and offline reload"},indent=2))
+    (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, Bangla, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))
     print("PASS: real browser; 44 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
 finally:
     proc.terminate()
     proc.wait(timeout=5)
+    SERVE.cleanup()
