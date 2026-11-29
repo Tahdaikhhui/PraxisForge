@@ -173,3 +173,26 @@ html[data-forge-routes=closed] header>.forge-fold-shell{display:none}
 @media(max-width:760px){header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:3px;padding:4px 7px}header>.forge-center{gap:0}.forge-center>.brand{gap:4px}.forge-center>.brand img{width:26px;height:26px}.forge-center .brand-wordmark{font-size:18px}.forge-center .brand small{display:none}.forge-center .forge-switch button{width:44px;min-width:44px}.forge-center .forge-switch button svg{width:18px;height:18px}.forge-center #forgeLock svg{width:23px;height:23px}header>.tools{grid-column:1;grid-row:1}header>.tools button{font-size:10px;padding:3px 4px;line-height:1.1;min-width:0}header>.ecosystem-nav{grid-column:3;grid-row:1;gap:0;flex-wrap:wrap;justify-content:flex-end}header>.ecosystem-nav .ecosystem-nav-label{display:none}header>.ecosystem-nav .ecosystem-trigger{padding:3px 5px!important;min-width:44px;justify-content:center}header>.ecosystem-nav .ecosystem-quick-logout{min-height:32px;font-size:9px;padding:3px}header>.forge-fold-shell{grid-row:2}html[data-forge-routes=closed]{scroll-padding-top:78px}html[data-forge-routes=open]{scroll-padding-top:132px}}
 @media(max-width:360px){.forge-center>.brand img{display:none}.forge-center .brand-wordmark{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.forge-fold-chevron{transition:none}}
+
+/* Warm Night: low-luminance, reduced-blue palette for comfortable night reading.
+   This is an appearance preference, not a medical blue-light filter. */
+html[data-theme=night]{color-scheme:dark;--bg:#0c0d0a;--panel:#15170f;--surface:#202218;--ink:#e4ddc5;--muted:#b8af95;--border:#484738;--accent:#ddc18b;--accentInk:#201b10;--copper:#d3a16c;--ok:#bdcf9c;--danger:#efb095;--hero:#14180f;--heroInk:#e6dec7;--heroMuted:#b9b49b;--focus:#dfc083;--shadow:none}
+html[data-theme=night] body{background:var(--bg);color:var(--ink)}
+html[data-theme=night] .brand-praxis{color:#c3cfab;text-shadow:0 1px #626d4c,0 2px #090c06}
+html[data-theme=night] .brand-forge{color:#d7ad75;text-shadow:0 1px #795e3d,0 2px #0b0905}
+html[data-theme=night] .hero .primary{background:#d5b47d;color:#201b10;border-color:#d5b47d}
+html[data-theme=night] .heroArt img{filter:brightness(.76) sepia(.22) saturate(.65)}
+html[data-theme=night] .integrity-banner .integrity-warning{background:#352019;color:#edb79c;border-color:#79533f}
+html[data-theme=night] .ecosystem-dialog{background:linear-gradient(155deg,#24251a,#14160e);border-color:#595640;color:var(--ink)}
+html[data-theme=night] .ecosystem-dialog h2,html[data-theme=night] .ecosystem-dialog h3,html[data-theme=night] .ecosystem-metric strong{color:var(--accent)}
+html[data-theme=night] .ecosystem-dialog p,html[data-theme=night] .ecosystem-metric span,html[data-theme=night] .ecosystem-workspace small{color:var(--ink)}
+html[data-theme=night] .ecosystem-dialog button,html[data-theme=night] .ecosystem-profile,html[data-theme=night] .ecosystem-metric,html[data-theme=night] .ecosystem-dialog .ecosystem-workspace{background:#222419;border-color:#595640;color:var(--ink)}
+html[data-theme=night] .ecosystem-dialog .ecosystem-primary,html[data-theme=night] .ecosystem-avatar,html[data-theme=night] .ecosystem-profile-avatar{background:#d4be8b;border-color:#d4be8b;color:#201b10}
+html[data-theme=night] .ecosystem-dialog input{background:#191b12;border-color:#68644d;color:var(--ink)}
+html[data-theme=night] .ecosystem-dialog .provider-state{color:var(--muted)}
+html[data-theme=night] .ecosystem-dialog .provider-symbol{border-color:#777058}
+html[data-theme=night] .ecosystem-dialog .ecosystem-social-button:disabled{opacity:.65;background:#292b20;color:var(--muted)}
+html[data-theme=night] .ecosystem-dialog .ecosystem-signout{color:#efb095;border-color:#79533f}
+header>.tools #theme{width:auto;min-height:36px;max-width:100%;padding:4px 22px 4px 7px;font-size:11px;font-weight:650;border-radius:7px}
+@media(max-width:760px){header>.tools #theme{font-size:10px;min-width:0;width:100%;padding:3px 2px}}
+@media print{html[data-theme=night]{color-scheme:light;--ink:#241d25;--bg:#fff;--panel:#fff;--surface:#f5f1ec;--muted:#51444d;--accent:#633851;--border:#d0c5c9}}
