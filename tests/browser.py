@@ -31,7 +31,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=19"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=20"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
         assert page.locator("#language").count()==0
@@ -45,7 +45,7 @@ try:
         assert page.get_by_text("Worked example").is_visible()
         assert page.get_by_role("heading",name="Al-Khwarizmi Nova Analytics",exact=True).is_visible()
         assert page.get_by_role("heading",name="Company policy & professional code of conduct",exact=True).is_visible()
-        assert page.locator(".path-row").count()==10
+        assert page.locator(".path-row").count()==14
         page.screenshot(path=str(OUT/"curriculum-desktop.png"),full_page=True)
         page.locator(".path-row a[href=\"#case/da-work-01\"]").click()
         assert page.locator("#work-net").is_visible()
@@ -53,15 +53,15 @@ try:
         page.get_by_role("textbox",name="Analysis reference").fill("AN-001")
         assert page.get_by_text("Draft saved on this device.").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==74
+        assert page.locator("#missions article").count()==102
         page.locator("#track").select_option("analytics")
-        assert page.locator("#missions article").count()==8
+        assert page.locator("#missions article").count()==12
         assert page.locator("#track").input_value()=="analytics"
-        assert page.locator("#missions article").count()==8
+        assert page.locator("#missions article").count()==12
         page.locator("#status").select_option("passed")
         assert page.locator("#missions article").count()==0
         page.locator("#clearFilters").click()
-        assert page.locator("#missions article").count()==74
+        assert page.locator("#missions article").count()==102
         page.locator("#mode").select_option("decision")
         page.locator("#search").fill("DNS")
         assert page.locator("#missions article").count()==1
@@ -161,13 +161,13 @@ try:
         page.reload()
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==74
+        assert page.locator("#missions article").count()==102
         page.goto(URL+"#curriculum/analytics")
-        assert page.locator(".path-row").count()==10
+        assert page.locator(".path-row").count()==14
         assert not errors,errors
         b.close()
     (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, English, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))
-    print("PASS: real browser; 100 missions; 100% decision and 90% simulation; export, persistence, English, mobile, offline")
+    print("PASS: real browser; 128 missions; 100% decision and 90% simulation; export, persistence, English, mobile, offline")
 finally:
     proc.terminate()
     proc.wait(timeout=5)
