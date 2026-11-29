@@ -1,5 +1,9 @@
 "use strict";
-const CACHE="praxisforge-shell-16",FILES=["./","./index.html","./style.css","./src/content.js","./src/expansion.js","./src/practical.js","./src/guides.js","./src/engine.js","./src/app.js","./manifest.webmanifest","./assets/mark.svg","./assets/fieldwork.svg","./assets/icon-192.svg","./assets/icon-512.svg"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("praxisforge-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;const scope=new URL(self.registration.scope),u=new URL(e.request.url);if(!u.pathname.startsWith(scope.pathname))return;if(e.request.mode==="navigate"){e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match(new URL("./index.html",scope)))));return;}e.respondWith(caches.open(CACHE).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)));});
+const CACHE="praxisforge-shell-17", RELEASE="17";
+const VERSIONED=["style.css","src/content.js","src/expansion.js","src/practical.js","src/guides.js","src/engine.js","src/app.js","manifest.webmanifest","assets/mark.svg","assets/fieldwork.svg"];
+const FILES=["./","./index.html",...VERSIONED.map(x=>"./"+x+"?release="+RELEASE),"./assets/icon-192.svg","./assets/icon-512.svg"];
+self.addEventListener("install",e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES.map(x=>new Request(x,{cache:"reload"})));await self.skipWaiting();})()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith("praxisforge-shell-")&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
+self.addEventListener("fetch",e=>{const u=new URL(e.request.url),scope=new URL(self.registration.scope);if(e.request.method!=="GET"||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
+if(e.request.mode==="navigate"){e.respondWith((async()=>{try{const r=await fetch(e.request,{cache:"no-cache"});if(r.ok)return r;throw Error("Navigation failed");}catch{return (await caches.open(CACHE)).match(new URL("./index.html",scope));}})());return;}
+e.respondWith((async()=>{const cache=await caches.open(CACHE);const hit=await cache.match(e.request);return hit||fetch(e.request,{cache:"no-cache"});})());});
