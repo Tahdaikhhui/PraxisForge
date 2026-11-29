@@ -2,7 +2,7 @@
 
 **Learn. Practice. Prove.**
 
-An offline-first, bilingual educational workspace for realistic professional practice. Eight active internship tracks contain 26 decision cases (52 assessed decisions), 10 stateful simulations (40 objective goals), and 8 structured deliverables (24 assessed fields). All evidence is synthetic. No submitted code or real system commands run.
+An English-language educational workspace for realistic professional practice. Eight active internship tracks contain 128 existing missions: 26 decision cases (52 assessed decisions), 42 guided simulations and 60 structured deliverables, including 52 typed workbenches. Eight additional applied projects run in the Project Studio. All evidence is synthetic. No submitted code or real system commands run.
 
 ## Try locally
 
@@ -14,7 +14,7 @@ Static site: upload index.html, style.css, sw.js, manifest.webmanifest, assets/ 
 
 ## What works
 
-- Searchable mission lab, English and Bangla content, mobile-responsive dark/light UI.
+- Searchable mission lab, English-language content, mobile-responsive dark/light UI.
 - Stateful simulations: actions have prerequisites; a blocked action reduces score, and recovery remains possible. No operating-system access.
 - Objective decision scores and simulated goal outcomes, with self-authored handoff notes explicitly ungraded.
 - Local skill passport, JSON backup and restoration, text portfolio. The 12 starter mission IDs, answer indexes and schema 1 format are preserved; older records can be imported and rescored. Content wording is revised and skills regrouped.
@@ -37,4 +37,4 @@ Each department now has an independent structured deliverable. Numeric calculati
 A light-first ivory, plum and terracotta visual identity with eight department accent colors, original SVG illustration, dark aubergine alternative, progress-status filter, track context, keyboard-operable restore control and printable skill passport. Existing theme preferences and learner progress are preserved. The site uses only local assets. GitHub Pages deployment requires the owner to enable Settings → Pages → Source: GitHub Actions once; the workflow token cannot create a Pages site (previous publish attempts returned 403). The application is tested at /PraxisForge/ rather than only the web root.
 
 ## Apprenticeship curriculum
-Eight original bilingual field guides with three learning objectives per track, worked examples, professional work products, and direct links to the ordered decision, simulation and deliverable paths. These are eight teaching guides, not eight additional scored missions. Existing 44 missions and progress remain intact.
+Eight original English-language field guides with three learning objectives per track, worked examples, professional work products, and direct links to the ordered decision, simulation and deliverable paths. These are eight teaching guides, not eight additional scored missions. Existing mission identifiers and progress remain intact. The knowledge library contains 40 English-language field notes. Older internal translation fields remain for data compatibility; the learner interface is English-only.
