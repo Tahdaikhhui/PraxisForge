@@ -84,7 +84,17 @@ try:
         page.emulate_media(reduced_motion="no-preference")
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
         page.locator('nav a[href="#resources"]').click()
-        assert page.get_by_role("heading",name="Learn. Then apply.").is_visible()
+        assert page.get_by_role("heading",name="Professional knowledge library").is_visible()
+        assert page.locator(".pf-library-card").count()==16
+        page.locator("#pfLibraryTrack").select_option("analytics")
+        assert page.locator(".pf-library-card").count()==2
+        page.locator("#pfLibraryLevel").select_option("Foundation")
+        assert page.locator(".pf-library-card").count()==1
+        page.locator("#pfLibrarySearch").fill("not-a-real-concept")
+        assert page.locator(".pf-library-card").count()==0
+        page.locator(".pf-library-controls").get_by_role("button",name="Clear").click()
+        assert page.locator(".pf-library-card").count()==16
+        page.screenshot(path=str(OUT/"knowledge-library.png"),full_page=True)
         assert page.get_by_role("link",name="Explore free resource library ↗").get_attribute("href")=="https://tahdaikhhui.github.io/Tohkkhui-Learning-Hub/#library"
         page.locator('nav a[href="#curriculum"]').click()
         assert page.locator("#curriculumContent article").count()==8
@@ -114,8 +124,15 @@ try:
         assert page.locator("#missions article").count()==1
         page.locator("#search").fill("")
         page.locator('#missions a[href="#case/net-01"]').click()
+        page.get_by_role("button",name="Show hint").click()
+        assert "Hint 1/3" in page.locator(".feedback").inner_text()
+        page.get_by_role("button",name="Next hint").click()
+        assert "Hint 2/3" in page.locator(".feedback").inner_text()
+        page.get_by_role("button",name="Reveal guided explanation").click()
+        assert "Hint 3/3" in page.locator(".feedback").inner_text()
         page.locator('input[name="choice"]').nth(1).check()
         page.get_by_role("button",name="Submit decision").click()
+        assert "Correct answer:" in page.locator(".feedback").inner_text()
         page.get_by_role("button",name="Continue to next task").click()
         page.locator('input[name="choice"]').nth(2).check()
         page.get_by_role("button",name="Submit assessment").click()
