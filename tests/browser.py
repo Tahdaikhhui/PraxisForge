@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=57"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=58"
         page.get_by_text("Online learning",exact=True).wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -85,15 +85,15 @@ try:
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
         page.locator('nav a[href="#resources"]').click()
         assert page.get_by_role("heading",name="Professional knowledge library").is_visible()
-        assert page.locator(".pf-library-card").count()==16
+        assert page.locator(".pf-library-card").count()==40
         page.locator("#pfLibraryTrack").select_option("analytics")
-        assert page.locator(".pf-library-card").count()==2
+        assert page.locator(".pf-library-card").count()==5
         page.locator("#pfLibraryLevel").select_option("Foundation")
-        assert page.locator(".pf-library-card").count()==1
+        assert page.locator(".pf-library-card").count()==2
         page.locator("#pfLibrarySearch").fill("not-a-real-concept")
         assert page.locator(".pf-library-card").count()==0
         page.locator(".pf-library-controls").get_by_role("button",name="Clear").click()
-        assert page.locator(".pf-library-card").count()==16
+        assert page.locator(".pf-library-card").count()==40
         page.screenshot(path=str(OUT/"knowledge-library.png"),full_page=True)
         assert page.get_by_role("link",name="Explore free resource library ↗").get_attribute("href")=="https://tahdaikhhui.github.io/Tohkkhui-Learning-Hub/#library"
         page.locator('nav a[href="#curriculum"]').click()
