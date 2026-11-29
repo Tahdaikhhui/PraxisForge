@@ -31,7 +31,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=30"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=31"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
         assert page.locator("#language").count()==0
@@ -42,7 +42,10 @@ try:
         assert page.locator("#forgeFold").get_attribute("aria-expanded")=="false"
         assert page.locator("#forgeRail").evaluate("e=>e.inert")
         assert page.locator("header").bounding_box()["height"] <= 72
-        assert page.locator("#forgeSwitch").bounding_box()["x"] > page.viewport_size["width"] * 0.65
+        center=page.locator(".forge-center").bounding_box()
+        assert abs(center["x"]+center["width"]/2-page.viewport_size["width"]/2)<15
+        assert page.locator(".forge-center #forgeLock").count()==1
+        assert page.locator("#forgeLock .forge-lock-ring").count()==1
         page.locator("#forgeLock").click()
         assert page.locator("#forgeFold").get_attribute("aria-expanded")=="true"
         assert page.locator("#forgeLock").get_attribute("aria-pressed")=="true"
