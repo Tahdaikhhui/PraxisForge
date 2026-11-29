@@ -9,20 +9,21 @@ Deno.serve(async(req)=>{
  try{
  const token=req.headers.get("authorization")||"";
  if(!/^Bearer [^ ]+$/.test(token))return reply(401,{error:"Sign in required"});
- const base=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_ANON_KEY");
+ const base=Deno.env.get("SUPABASE_URL");let key=Deno.env.get("SUPABASE_ANON_KEY");try{key=JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||"{}").default||key;}catch{}
  if(!base||!key)return reply(503,{error:"Authentication configuration unavailable"});
  const auth=await fetch(base+"/auth/v1/user",{headers:{apikey:key,Authorization:token},signal:AbortSignal.timeout(8000)});
  if(!auth.ok)return reply(401,{error:"Invalid session"});
  const user=await auth.json();
  // Admin authorization is configured server-side; never trust editable user metadata.
  const admin=Deno.env.get("PF_POK_ADMIN_EMAIL");
- if(!admin||!user.email_confirmed_at||String(user.email).toLowerCase()!==admin.toLowerCase())return reply(403,{error:"Administrator access required"});
- const secret=Deno.env.get("POK_API_KEY_SECRET")?.trim()||Deno.env.get("POK_API_KEY")?.trim();
- if(!secret)return reply(200,{configured:false,connected:false,issuanceEnabled:false,message:"Neither POK_API_KEY_SECRET nor POK_API_KEY is configured"});
- const response=await fetch("https://api.pok.tech/template",{headers:{Authorization:"ApiKey "+secret,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)});
- if(!response.ok)return reply(200,{configured:true,connected:false,providerStatus:response.status,issuanceEnabled:false,message:"POK template request failed"});
+ if(!admin?.trim()||!user.email_confirmed_at||user.is_anonymous===true||String(user.email).toLowerCase()!==admin.trim().toLowerCase())return reply(403,{error:"Administrator access required"});
+ const keys=[Deno.env.get("POK_API_KEY_SECRET")?.trim(),Deno.env.get("POK_API_KEY")?.trim()].filter((k,i,all)=>k&&all.indexOf(k)===i);
+ if(!keys.length)return reply(200,{configured:false,connected:false,issuanceEnabled:false,message:"No POK API secret configured"});
+ let response:Response|undefined;
+ for(const secret of keys){response=await fetch("https://api.pok.tech/template/"+cyberTemplateId,{headers:{Authorization:"ApiKey "+secret,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)});if(response.status!==401&&response.status!==403)break;}
+ if(!response?.ok)return reply(200,{configured:true,connected:false,providerStatus:response?.status,issuanceEnabled:false,message:response?.status===404?"Template not found or not accessible in the configured organization.":response?.status===401||response?.status===403?"POK rejected API authentication or permission.":"POK template request failed"});
  const data=await response.json();
- if(!Array.isArray(data.data))return reply(200,{configured:true,connected:false,issuanceEnabled:false,message:"Unexpected POK response schema"});
- return reply(200,{configured:true,connected:true,issuanceEnabled:false,templates:data.data.slice(0,100).map((t:{id?:string,name?:string})=>({id:String(t.id||""),name:String(t.name||"")})),hasMore:!!data.pagination?.next,cyberTemplateId,cyberTemplateFound:data.data.some((t:{id?:string})=>String(t.id)===cyberTemplateId),message:"Read-only connectivity verified. Production issuance requires approved assessments."});
+ if(String(data.id)!==cyberTemplateId)return reply(200,{configured:true,connected:false,issuanceEnabled:false,message:"Unexpected POK template response"});
+ return reply(200,{configured:true,connected:true,issuanceEnabled:false,templates:[{id:String(data.id),name:String(data.name||"Cybersecurity")}],cyberTemplateId,cyberTemplateFound:true,customParameters:Array.isArray(data.customParameters)?data.customParameters.map((t:{id?:string,label?:string})=>({id:String(t.id||""),label:String(t.label||"")})):[],message:"POK authentication and Cybersecurity template access verified. Production issuance disabled pending approved assessments."});
  }catch{return reply(503,{error:"Connection check unavailable; retry later"});}
 });
