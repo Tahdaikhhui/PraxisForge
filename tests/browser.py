@@ -27,8 +27,11 @@ try:
         page.reload()
         assert page.locator("html").get_attribute("lang")=="en"
         assert page.locator("#language").count()==0
+        assert page.locator("main").evaluate("e=>getComputedStyle(e).userSelect")=="none"
+        for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
+            assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=17"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=18"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
         assert page.locator("#language").count()==0
