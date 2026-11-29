@@ -19,6 +19,17 @@ Deno.serve(async(req)=>{
  if(!admin?.trim()||!user.email_confirmed_at||user.is_anonymous===true||String(user.email).toLowerCase()!==admin.trim().toLowerCase())return reply(403,{error:"Administrator access required"});
  const keys=[Deno.env.get("POK_API_KEY_SECRET")?.trim(),Deno.env.get("POK_API_KEY")?.trim()].filter((k,i,all)=>k&&all.indexOf(k)===i);
  if(!keys.length)return reply(200,{configured:false,connected:false,issuanceEnabled:false,message:"No POK API secret configured"});
+ let requestBody:Record<string,unknown>={};try{requestBody=await req.json();}catch{}
+ if(requestBody.action==="founderStatus"){
+ const tag="PF-FOUNDER-CYBER-VALIDATION-01";
+ let result:Response|undefined;
+ for(const secret of keys){result=await fetch("https://api.pok.tech/credential?"+new URLSearchParams({tags:tag}),{headers:{Authorization:"ApiKey "+secret,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)});if(result.status!==401&&result.status!==403)break;}
+ if(!result?.ok)return reply(200,{ok:false,providerStatus:result?.status,message:"POK credential lookup failed."});
+ const page=await result.json();
+ if(!Array.isArray(page.data))return reply(200,{ok:false,message:"Unexpected credential list response."});
+ const records=page.data.slice(0,20).map((item:Record<string,unknown>)=>{let viewUrl="";try{const u=new URL(String(item.viewUrl||""));if(u.protocol==="https:"&&(u.hostname==="pok.tech"||u.hostname.endsWith(".pok.tech"))&&!u.username&&!u.password)viewUrl=u.href;}catch{}return {id:String(item.id||""),state:String(item.state||"unknown"),viewUrl};});
+ return reply(200,{ok:true,tag,records,hasMore:!!page.pagination?.next,message:records.length?"Provider records found. State is reported directly by POK; confirm acceptance in Awards.":"No credential with the founder validation tag was found."});
+ }
  let response:Response|undefined;
  for(const secret of keys){response=await fetch("https://api.pok.tech/template/"+cyberTemplateId,{headers:{Authorization:"ApiKey "+secret,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)});if(response.status!==401&&response.status!==403)break;}
  if(!response?.ok)return reply(200,{configured:true,connected:false,providerStatus:response?.status,issuanceEnabled:false,message:response?.status===404?"Template not found or not accessible in the configured organization.":response?.status===401||response?.status===403?"POK rejected API authentication or permission.":"POK template request failed"});
