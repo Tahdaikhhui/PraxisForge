@@ -35,7 +35,7 @@ try:
         page.locator('#curriculumContent a[href="#curriculum/analytics"]').click()
         assert page.get_by_text("Worked example").is_visible()
         assert page.get_by_text("Northstar Retail (fictional) · Business Intelligence").is_visible()
-        assert page.locator(".path-row").count()==8
+        assert page.locator(".path-row").count()==10
         page.screenshot(path=str(OUT/"curriculum-desktop.png"),full_page=True)
         page.locator(".path-row a[href=\"#case/da-work-01\"]").click()
         assert page.locator("#work-net").is_visible()
@@ -43,15 +43,15 @@ try:
         page.get_by_role("textbox",name="Analysis reference").fill("AN-001")
         assert page.get_by_text("Draft saved on this device.").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==50
+        assert page.locator("#missions article").count()==66
         page.locator("#track").select_option("analytics")
-        assert page.locator("#missions article").count()==6
+        assert page.locator("#missions article").count()==8
         assert page.locator("#track").input_value()=="analytics"
-        assert page.locator("#missions article").count()==6
+        assert page.locator("#missions article").count()==8
         page.locator("#status").select_option("passed")
         assert page.locator("#missions article").count()==0
         page.locator("#clearFilters").click()
-        assert page.locator("#missions article").count()==50
+        assert page.locator("#missions article").count()==66
         page.locator("#mode").select_option("decision")
         page.locator("#search").fill("DNS")
         assert page.locator("#missions article").count()==1
@@ -117,6 +117,15 @@ try:
             page.goto(URL+view)
             page.screenshot(path=str(OUT/("mobile-"+view[1:].replace("/","-")+".png")),full_page=True)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])")
+        page.goto(URL+"#case/it-bench-network-config")
+        page.get_by_role("searchbox",name="Filter evidence records").fill("Gateway")
+        assert page.locator(".evidence-row").count()==1
+        page.get_by_role("textbox",name="Calculation expression").fill("(2+3)*4")
+        page.get_by_role("button",name="Calculate",exact=True).click()
+        assert page.get_by_text("Result: 20",exact=True).is_visible()
+        for key,value in {"ip":"192.0.2.24","prefix":"24","gateway":"192.0.2.1","dns":"192.0.2.53"}.items(): page.locator("#work-"+key).fill(value)
+        page.get_by_role("button",name="Validate and submit work").click()
+        assert page.get_by_text("Result: 100%").is_visible()
         page.goto(URL+"#passport")
         page.screenshot(path=str(OUT/"passport-mobile-english.png"),full_page=True)
         page.wait_for_function("!!navigator.serviceWorker.controller")
@@ -124,13 +133,13 @@ try:
         page.reload()
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==50
+        assert page.locator("#missions article").count()==66
         page.goto(URL+"#curriculum/analytics")
-        assert page.locator(".path-row").count()==8
+        assert page.locator(".path-row").count()==10
         assert not errors,errors
         b.close()
     (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, English, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))
-    print("PASS: real browser; 76 missions; 100% decision and 90% simulation; export, persistence, English, mobile, offline")
+    print("PASS: real browser; 92 missions; 100% decision and 90% simulation; export, persistence, English, mobile, offline")
 finally:
     proc.terminate()
     proc.wait(timeout=5)
