@@ -1,4 +1,4 @@
-"""Real Chromium browser, download, persistence, bilingual and offline smoke tests."""
+"""Real Chromium browser, download, persistence, online smoke tests."""
 import json, os, subprocess, sys, time, tempfile
 from pathlib import Path
 from urllib.request import urlopen
@@ -41,8 +41,8 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=39"
-        page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=40"
+        page.get_by_text("Online learning",exact=True).wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
         assert page.get_by_role("heading",name="Privacy policy",exact=True).is_visible()
@@ -226,9 +226,7 @@ try:
         assert "QA Test Learner" in Path(d.value.path()).read_text()
         page.evaluate("(d)=>localStorage.setItem('praxisforge-progress-v1',JSON.stringify(d))",data)
         page.reload()
-        wait_until(page, lambda: page.evaluate("() => !!navigator.serviceWorker.controller"), "Service worker did not take control")
         page.goto(URL+"#passport")
-        c.set_offline(True)
         page.reload()
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
@@ -276,8 +274,8 @@ try:
         q.get_by_role("button",name="Sign in or create account").wait_for()
         auth.close()
         b.close()
-    (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, English, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))
-    print("PASS: real browser; 128 missions; 100% decision and 90% simulation; export, persistence, English, mobile, offline")
+    (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, English, mobile, filters, print layout, GitHub Pages subpath and online reload"},indent=2))
+    print("PASS: real browser; 128 missions; 100% decision and 90% simulation; export, persistence, English, mobile, online")
 finally:
     proc.terminate()
     proc.wait(timeout=5)
