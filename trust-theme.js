@@ -1,0 +1,1 @@
+(()=>{"use strict";try{const v=localStorage.getItem("praxisforge-theme");if(["light","dark","night"].includes(v))document.documentElement.dataset.theme=v}catch{}})();
