@@ -37,18 +37,22 @@ try:
         page.screenshot(path=str(OUT/"curriculum-desktop.png"),full_page=True)
         page.locator(".path-row a[href=\"#case/da-work-01\"]").click()
         assert page.locator("#work-net").is_visible()
+        assert page.get_by_text("Analytics / working notebook", exact=True).is_visible()
+        page.get_by_role("textbox",name="Analysis reference").fill("AN-001")
+        assert page.get_by_text("Draft saved on this device.").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==44
+        assert page.locator("#missions article").count()==18
         page.locator("#track").select_option("analytics")
-        assert page.locator("#missions article").count()==4
+        assert page.locator("#missions article").count()==2
         page.locator("#language").click()
         assert page.locator("#track").input_value()=="analytics"
         page.locator("#language").click()
-        assert page.locator("#missions article").count()==4
+        assert page.locator("#missions article").count()==2
         page.locator("#status").select_option("passed")
         assert page.locator("#missions article").count()==0
         page.locator("#clearFilters").click()
-        assert page.locator("#missions article").count()==44
+        assert page.locator("#missions article").count()==18
+        page.locator("#mode").select_option("decision")
         page.locator("#search").fill("DNS")
         assert page.locator("#missions article").count()==1
         page.locator("#search").fill("")
@@ -121,7 +125,7 @@ try:
         page.reload()
         assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==44
+        assert page.locator("#missions article").count()==18
         page.goto(URL+"#curriculum/analytics")
         assert page.locator(".path-row").count()==4
         assert not errors,errors
