@@ -83,5 +83,16 @@ function evaluate(id,submission){const p=project(id);if(!submission||typeof subm
 const correct=[...rows,...values].filter(x=>x.correct).length,total=rows.length+values.length;return {rows,values,correct,total,score:Math.round(100*correct/total),manualReviewRequired:true};}
 function csvCell(v){let s=String(v??"");if(/^[\s]*[=+@-]/.test(s)&&typeof v!=="number")s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function csv(id,submission){const p=project(id);return [[...p.columns,"Learner disposition","Inspected evidence"],...p.rows.map(r=>[r.id,...r.cells,p.choices.find(x=>x[0]===submission.decisions?.[r.id])?.[1]||"",submission.inspected?.includes(r.id)?inspect(id,r.id):"Not inspected"])].map(r=>r.map(csvCell).join(",")).join("\r\n");}
-g.PF_PROJECTS=projects;g.PF_PROJECT_ENGINE={project,inspect,evaluate,csv};
+/* Produce a working preview from the learner's decisions, never from the answer key. */
+function preview(id,decisions){const p=project(id),rows=p.rows.filter(r=>p.choices.some(c=>c[0]===decisions?.[r.id]));const pick=k=>rows.filter(r=>decisions[r.id]===k),sum=(rs,i)=>rs.reduce((n,r)=>n+Number(r.cells[i]||0),0);const out=[];
+if(id==="it"){out.push(["Infrastructure queue",pick("infra").map(r=>r.id).join(", ")||"—"],["Staff in selected infrastructure queue",sum(pick("infra"),1)],["Security referrals",pick("security").length]);}
+if(id==="cyber"){out.push(["Selected escalation queue",pick("escalate").map(r=>r.id).join(", ")||"—"],["Events held for investigation",pick("review").length]);}
+if(id==="ops"){out.push(["Selected approval batch ($)",sum(pick("match"),3)],["Total billed value of held records ($)",sum([...pick("hold"),...pick("duplicate")],3)]);}
+if(id==="analytics"){const kept=pick("keep");out.push(["Selected data rows",kept.map(r=>r.id).join(", ")||"—"],["Sum of selected amounts ($)",sum(kept,1)],["Selected row count",kept.length],["Mean selected amount ($)",kept.length?Number((sum(kept,1)/kept.length).toFixed(2)):"—"]);}
+if(id==="software"){out.push(["Baseline failures marked",pick("fail").map(r=>r.id).join(", ")||"—"],["Baseline passing cases marked",pick("pass").length]);}
+if(id==="comms"){out.push(["Selected urgent queue",pick("urgent").map(r=>r.id).join(", ")||"—"],["Cases awaiting identity verification",pick("privacy").length]);}
+if(id==="finance"){const l=5000+sum([...pick("ledger"),...pick("deposit"),...pick("payment")],1),adj=l+sum(pick("fee"),1),b=6500+sum([...pick("deposit"),...pick("payment")],1);out.push(["Working unadjusted ledger ($)",l],["Working adjusted ledger ($)",adj],["Working adjusted bank ($)",b],["Working residual difference ($)",Math.abs(b-adj)]);}
+if(id==="research"){const selected=pick("include"),mean=group=>{const rs=selected.filter(r=>r.cells[0]===group&&Number.isFinite(Number(r.cells[2])));return rs.length?Number((rs.reduce((s,r)=>s+Number(r.cells[2])-Number(r.cells[1]),0)/rs.length).toFixed(2)):"—";};out.push(["Selected complete cases",selected.length],["Working A mean change",mean("A")],["Working B mean change",mean("B")],["Selected missing cases",pick("missing").length]);}
+return {assigned:rows.length,total:p.rows.length,outputs:out};}
+g.PF_PROJECTS=projects;g.PF_PROJECT_ENGINE={project,inspect,evaluate,csv,preview};
 })(globalThis);
