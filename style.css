@@ -234,3 +234,6 @@ footer.forge-trust-footer{display:grid;gap:8px;padding:16px 22px 22px;margin:0 a
 .certificate-ready{border:1px solid var(--accent);border-left:4px solid var(--accent);margin:16px 0;background:var(--panel)}.certificate-ready h2{margin-top:0}.pf-award[data-eligible=true]{border-color:var(--accent)}#certificateContent{display:grid;gap:16px}#certificateContent>.pf-award{margin:0}.pf-certificate-preview{max-width:100%;height:auto;display:block;margin:16px auto}.pf-award input{max-width:100%}
 
 .ecosystem-progress-row{display:grid;gap:5px;border-top:1px solid var(--border);padding:9px 0}.ecosystem-progress-row p{margin:0}.ecosystem-progress-row progress{width:100%;height:8px}.ecosystem-progress-row a{font-weight:650}
+
+/* Compact technical foundations assessment */
+.ecosystem-dialog fieldset{margin:1rem 0;padding:1rem;border:1px solid currentColor;border-radius:12px;min-width:0}.ecosystem-dialog fieldset legend{font-weight:700;line-height:1.5;padding:0 .4rem}.ecosystem-dialog fieldset label{display:flex;align-items:flex-start;gap:.65rem;padding:.6rem;line-height:1.5}.ecosystem-dialog fieldset input[type=radio],.ecosystem-dialog input[type=checkbox]{width:auto;min-width:1rem;margin-top:.3rem;flex-shrink:0}.ecosystem-dialog .pf-certificate-preview{max-width:100%;height:auto}
