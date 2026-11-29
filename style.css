@@ -146,3 +146,30 @@ html[data-forge-routes=closed]{scroll-padding-top:64px}
 html[data-forge-routes=open]{scroll-padding-top:125px}
 @media(max-width:640px){header{grid-template-columns:minmax(0,1fr) auto auto;gap:2px 5px;padding:4px 8px;position:sticky;top:0}header>.brand{grid-column:1}header>.brand img{width:26px;height:26px}header .brand-wordmark{font-size:18px}header .brand small{display:none}header>.tools{grid-column:1;grid-row:2;justify-self:start}header>.ecosystem-nav{grid-column:2;grid-row:1}header>.ecosystem-nav .ecosystem-nav-label strong{max-width:66px;font-size:10px}header>.ecosystem-nav .ecosystem-quick-logout{font-size:10px}header>.forge-switch{grid-column:3;grid-row:1}header>.forge-switch button{width:44px;min-width:44px}header>.forge-fold-shell{grid-row:3}html[data-forge-routes=closed]{scroll-padding-top:94px}html[data-forge-routes=open]{scroll-padding-top:175px}}
 @media print{header{display:none!important}}
+
+/* Centered Forge command masthead — single compact row when routes are closed. */
+header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 8px;padding:5px max(12px,calc((100vw - 1240px)/2));align-items:center}
+header>.forge-center{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+.forge-center>.brand{display:flex;align-items:center;gap:7px;min-height:44px;white-space:nowrap}
+.forge-center>.brand img{width:34px;height:34px}
+.forge-center .brand-wordmark{font-size:clamp(20px,2.25vw,29px);line-height:1}
+.forge-center .brand small{font-size:8px;margin-top:3px;line-height:1.1}
+.forge-center>.forge-switch{display:flex;flex:0 0 auto;gap:0;margin:0;align-items:center}
+.forge-center>.forge-switch[hidden]{display:none!important}
+.forge-center .forge-switch button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;isolation:isolate;position:relative}
+.forge-center .forge-switch button:before{inset:5px;border-radius:9px;background:linear-gradient(150deg,var(--panel),var(--surface));box-shadow:inset 0 1px 0 #ffffff30,0 2px 0 var(--border)}
+.forge-center .forge-switch button svg{width:22px;height:22px}
+.forge-center #forgeLock svg{width:26px;height:26px}
+.forge-center #forgeLock:before{border-radius:12px;border-color:var(--border)}
+.forge-center #forgeLock[aria-pressed=true]{color:var(--copper)}
+.forge-center #forgeLock[aria-pressed=true]:before{border-color:var(--copper);box-shadow:inset 0 1px 1px #ffffff30,0 0 8px color-mix(in srgb,var(--copper) 30%,transparent)}
+.forge-lock-traces{opacity:.55}
+.forge-fold-chevron{transform-origin:center;transition:transform .2s ease}
+#forgeFold[aria-expanded=false] .forge-fold-chevron{transform:rotate(180deg)}
+header>.tools{grid-column:1;grid-row:1;justify-self:start;min-width:0}
+header>.ecosystem-nav{grid-column:3;grid-row:1;justify-self:end;min-width:0;gap:4px}
+header>.forge-fold-shell{grid-column:1/-1;grid-row:2}
+html[data-forge-routes=closed] header>.forge-fold-shell{display:none}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:3px;padding:4px 7px}header>.forge-center{gap:0}.forge-center>.brand{gap:4px}.forge-center>.brand img{width:26px;height:26px}.forge-center .brand-wordmark{font-size:18px}.forge-center .brand small{display:none}.forge-center .forge-switch button{width:44px;min-width:44px}.forge-center .forge-switch button svg{width:18px;height:18px}.forge-center #forgeLock svg{width:23px;height:23px}header>.tools{grid-column:1;grid-row:1}header>.tools button{font-size:10px;padding:3px 4px;line-height:1.1;min-width:0}header>.ecosystem-nav{grid-column:3;grid-row:1;gap:0;flex-wrap:wrap;justify-content:flex-end}header>.ecosystem-nav .ecosystem-nav-label{display:none}header>.ecosystem-nav .ecosystem-trigger{padding:3px 5px!important;min-width:44px;justify-content:center}header>.ecosystem-nav .ecosystem-quick-logout{min-height:32px;font-size:9px;padding:3px}header>.forge-fold-shell{grid-row:2}html[data-forge-routes=closed]{scroll-padding-top:78px}html[data-forge-routes=open]{scroll-padding-top:132px}}
+@media(max-width:360px){.forge-center>.brand img{display:none}.forge-center .brand-wordmark{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.forge-fold-chevron{transition:none}}
