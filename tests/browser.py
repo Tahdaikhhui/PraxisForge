@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=41"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=42"
         page.get_by_text("Online learning",exact=True).wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -211,8 +211,9 @@ try:
         qa.get_by_role("textbox",name="Learner name for certificate").fill("QA Test Learner")
         qa.get_by_role("button",name="Generate my certificate").click()
         with page.expect_download() as q: qa.get_by_role("button",name="Download certificate (SVG)").click()
-        assert "TEST CERTIFICATE" in Path(q.value.path()).read_text()
-        with page.expect_download() as q: qa.get_by_role("button",name="Download local award record (JSON)").click()
+        assert "TEST CERTIFICATE / SPECIMEN" in Path(q.value.path()).read_text()
+        assert "CREDENTIAL ID" in Path(q.value.path()).read_text()
+        with page.expect_download() as q: qa.get_by_role("button",name="Download credential record (JSON)").click()
         assert json.loads(Path(q.value.path()).read_text())["testOnly"] is True
         assert page.evaluate("()=>localStorage.getItem('praxisforge-progress-v1')")==original
         # Synthetic fixture exercises actual certificate eligibility and download, not real learner completion.
@@ -226,11 +227,14 @@ try:
         award=page.locator("#certificateContent .pf-award").filter(has=page.get_by_role("button",name="Generate my certificate"))
         award.get_by_role("textbox",name="Learner name for certificate").fill("QA Test Learner")
         award.get_by_role("button",name="Generate my certificate").click()
-        with page.expect_download() as d: award.get_by_role("button",name="Download local award record (JSON)").click()
+        with page.expect_download() as d: award.get_by_role("button",name="Download credential record (JSON)").click()
         credential=json.loads(Path(d.value.path()).read_text())
         assert credential["average"]==100 and credential["reference"].startswith("PF-")
         with page.expect_download() as d: award.get_by_role("button",name="Download certificate (SVG)").click()
         assert "QA Test Learner" in Path(d.value.path()).read_text()
+        assert "CREDENTIAL ID" in Path(d.value.path()).read_text()
+        assert "ASSESSED PRACTICAL COMPETENCIES" in Path(d.value.path()).read_text()
+        assert "TEST CERTIFICATE" not in Path(d.value.path()).read_text()
         page.evaluate("(d)=>localStorage.setItem('praxisforge-progress-v1',JSON.stringify(d))",data)
         page.reload()
         page.goto(URL+"#passport")
