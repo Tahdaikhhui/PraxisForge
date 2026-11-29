@@ -123,3 +123,26 @@ button[aria-pressed=true] .lock-closed,button[aria-pressed=false] .lock-open,but
 .forge-rail a:hover{transform:none;filter:brightness(1.04)}
 html[data-forge-routes=closed] .forge-fold-shell .forge-rail{padding:0;border:0;box-shadow:none}
 @media(max-width:680px){.forge-rail a{padding:6px 2px}.forge-switch{margin:-4px 0 -2px}}
+
+/* Compact workstation toolbar: no separate row for navigation toggles. */
+header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;justify-content:initial;gap:4px 10px;padding:5px max(12px,calc((100vw - 1240px)/2));}
+header>.brand{grid-column:1;grid-row:1;min-height:44px;gap:8px;justify-self:start}
+header>.brand img{width:32px;height:32px}
+header .brand-wordmark{font-size:clamp(19px,2.2vw,28px);line-height:1}
+header .brand small{font-size:8px;line-height:1.1;margin-top:3px}
+header>.tools{grid-column:2;grid-row:1;justify-self:end;gap:0}
+header>.tools button{min-height:36px;padding:5px 10px;font-size:11px}
+header>.ecosystem-nav{grid-column:3;grid-row:1;justify-self:end;gap:4px;flex-wrap:nowrap}
+header>.ecosystem-nav .ecosystem-trigger{min-height:44px!important;padding:4px 7px!important;border-radius:7px!important}
+header>.ecosystem-nav .ecosystem-avatar{width:26px;height:26px;font-size:11px}
+header>.ecosystem-nav .ecosystem-nav-label small{display:none}
+header>.ecosystem-nav .ecosystem-quick-logout{min-height:36px;padding:4px 7px}
+header>.forge-switch{grid-column:4;grid-row:1;justify-self:end;margin:0;gap:0}
+header>.forge-switch button{width:44px;min-width:44px;height:44px;padding:0}
+header>.forge-switch button:focus-visible{outline-offset:-3px}
+header>.forge-fold-shell{grid-column:1/-1;grid-row:2;min-width:0;margin:0}
+html[data-forge-routes=closed] header>.forge-fold-shell{margin:0;display:none}
+html[data-forge-routes=closed]{scroll-padding-top:64px}
+html[data-forge-routes=open]{scroll-padding-top:125px}
+@media(max-width:640px){header{grid-template-columns:minmax(0,1fr) auto auto;gap:2px 5px;padding:4px 8px;position:sticky;top:0}header>.brand{grid-column:1}header>.brand img{width:26px;height:26px}header .brand-wordmark{font-size:18px}header .brand small{display:none}header>.tools{grid-column:1;grid-row:2;justify-self:start}header>.ecosystem-nav{grid-column:2;grid-row:1}header>.ecosystem-nav .ecosystem-nav-label strong{max-width:66px;font-size:10px}header>.ecosystem-nav .ecosystem-quick-logout{font-size:10px}header>.forge-switch{grid-column:3;grid-row:1}header>.forge-switch button{width:44px;min-width:44px}header>.forge-fold-shell{grid-row:3}html[data-forge-routes=closed]{scroll-padding-top:94px}html[data-forge-routes=open]{scroll-padding-top:175px}}
+@media print{header{display:none!important}}
