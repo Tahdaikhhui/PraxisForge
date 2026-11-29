@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=52"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=53"
         page.get_by_text("Online learning",exact=True).wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -211,7 +211,8 @@ try:
         qa.get_by_role("textbox",name="Learner name for certificate").fill("QA Test Learner")
         qa.get_by_role("button",name="Generate my certificate").click()
         with page.expect_download() as q: qa.get_by_role("button",name="Download certificate (SVG)").click()
-        assert "TEST CERTIFICATE / SPECIMEN" in Path(q.value.path()).read_text()
+        assert "CERTIFICATE WORKFLOW" in Path(q.value.path()).read_text() and "VALIDATION" in Path(q.value.path()).read_text()
+        assert "TEST CERTIFICATE / SPECIMEN" not in Path(q.value.path()).read_text()
         assert "Founder &amp; Academy Director" in Path(q.value.path()).read_text()
         assert 'id="praxisforge-official-logo"' in Path(q.value.path()).read_text()
         assert 'id="academy-signature"' in Path(q.value.path()).read_text()
@@ -219,9 +220,9 @@ try:
         assert 'does not confer an earned professional qualification' in Path(q.value.path()).read_text()
         import xml.etree.ElementTree as ET
         ET.fromstring(Path(q.value.path()).read_text())
-        assert "CERTIFICATE OF PRACTICAL" in Path(q.value.path()).read_text() and "INTERNSHIP COMPLETION" in Path(q.value.path()).read_text()
+        assert "CERTIFICATE OF PRACTICAL" not in Path(q.value.path()).read_text()
         assert "required assignments completed" not in Path(q.value.path()).read_text()
-        assert "CREDENTIAL ID" in Path(q.value.path()).read_text()
+        assert "CREDENTIAL REFERENCE" in Path(q.value.path()).read_text()
         with page.expect_download() as q: qa.get_by_role("button",name="Download credential record (JSON)").click()
         assert json.loads(Path(q.value.path()).read_text())["testOnly"] is True
         assert page.evaluate("()=>localStorage.getItem('praxisforge-progress-v1')")==original
@@ -241,9 +242,11 @@ try:
         assert credential["average"]==100 and credential["reference"].startswith("PF-")
         with page.expect_download() as d: award.get_by_role("button",name="Download certificate (SVG)").click()
         assert "QA Test Learner" in Path(d.value.path()).read_text()
-        assert "CREDENTIAL ID" in Path(d.value.path()).read_text()
+        assert "CREDENTIAL REFERENCE" in Path(d.value.path()).read_text()
         assert "ASSESSED PRACTICAL COMPETENCIES" in Path(d.value.path()).read_text()
         assert "TEST CERTIFICATE" not in Path(d.value.path()).read_text()
+        assert "CERTIFICATE OF PRACTICAL" in Path(d.value.path()).read_text() and "INTERNSHIP COMPLETION" in Path(d.value.path()).read_text()
+        assert "CERTIFICATE WORKFLOW" not in Path(d.value.path()).read_text()
         page.evaluate("(d)=>localStorage.setItem('praxisforge-progress-v1',JSON.stringify(d))",data)
         page.reload()
         page.goto(URL+"#passport")
