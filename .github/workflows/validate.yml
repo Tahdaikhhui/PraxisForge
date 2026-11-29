@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
       - name: Unit tests and syntax
@@ -71,16 +71,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Configure existing GitHub Pages site
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6.0.0
       - run: |
           mkdir -p public
           cp -r index.html style.css sw.js manifest.webmanifest assets src public/
           touch public/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: public
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5.0.1
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
         id: deployment
