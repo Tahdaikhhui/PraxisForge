@@ -15,3 +15,6 @@ This is a static learning application. Do not enter real employee information or
 
 ## Local award integrity
 Award eligibility recomputes scores from submitted evidence at issuance. The record includes assignment scores and an unsigned SHA-256-derived reference; this is not a signature, authentication or proof of issuer identity. Retention preserves best attempts. Local records and all answer keys remain editable/accessible to the browser owner. A real issuer must hold signing keys and grading logic exclusively on a trusted server. Never put private keys or service-role secrets in GitHub Pages.
+
+## Site-wide content deterrence
+Ordinary non-editable content selection, copy/cut, dragging and context menus are restricted. Explicit learner exports and editable inputs remain usable. These controls are not DRM and can be bypassed by browsers or other devices. They do not prevent screenshots, photography, developer tools or access to public source. Do not treat them as a security boundary. No claim of penetration-test certification is made.
