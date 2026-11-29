@@ -1,4 +1,5 @@
 // Read-only POK readiness check. No issuance, no learner data transmitted.
+const cyberTemplateId="ed879851-8213-48b5-b621-9fb940385ca5";
 const origin="https://tahdaikhhui.github.io";
 const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Cache-Control":"no-store","Content-Type":"application/json"};
 const reply=(status:number,body:object)=>new Response(JSON.stringify(body),{status,headers});
@@ -22,6 +23,6 @@ Deno.serve(async(req)=>{
  if(!response.ok)return reply(200,{configured:true,connected:false,providerStatus:response.status,issuanceEnabled:false,message:"POK template request failed"});
  const data=await response.json();
  if(!Array.isArray(data.data))return reply(200,{configured:true,connected:false,issuanceEnabled:false,message:"Unexpected POK response schema"});
- return reply(200,{configured:true,connected:true,issuanceEnabled:false,templates:data.data.slice(0,100).map((t:{id?:string,name?:string})=>({id:String(t.id||""),name:String(t.name||"")})),hasMore:!!data.pagination?.next,message:"Read-only connectivity verified. Production issuance requires approved assessments."});
+ return reply(200,{configured:true,connected:true,issuanceEnabled:false,templates:data.data.slice(0,100).map((t:{id?:string,name?:string})=>({id:String(t.id||""),name:String(t.name||"")})),hasMore:!!data.pagination?.next,cyberTemplateId,cyberTemplateFound:data.data.some((t:{id?:string})=>String(t.id)===cyberTemplateId),message:"Read-only connectivity verified. Production issuance requires approved assessments."});
  }catch{return reply(503,{error:"Connection check unavailable; retry later"});}
 });
