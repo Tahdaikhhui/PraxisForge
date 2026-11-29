@@ -43,7 +43,7 @@ jobs:
       - name: Package deployable site
         run: |
           mkdir -p validation-artifacts
-          zip -r validation-artifacts/PraxisForge-site.zip index.html style.css sw.js manifest.webmanifest assets src
+          zip -r validation-artifacts/PraxisForge-site.zip index.html trust.html trust-theme.js style.css sw.js manifest.webmanifest assets src
       - name: Upload real validation evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -75,7 +75,7 @@ jobs:
         uses: actions/configure-pages@v6.0.0
       - run: |
           mkdir -p public
-          cp -r index.html style.css sw.js manifest.webmanifest assets src public/
+          cp -r index.html trust.html trust-theme.js style.css sw.js manifest.webmanifest assets src public/
           touch public/.nojekyll
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
