@@ -1,4 +1,4 @@
-// Read-only POK readiness check. No issuance, no learner data transmitted.
+// Admin-only POK readiness, validation credential tracking, and acceptance recovery.
 const cyberTemplateId="ed879851-8213-48b5-b621-9fb940385ca5";
 const origin="https://tahdaikhhui.github.io";
 const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST,OPTIONS","Cache-Control":"no-store","Content-Type":"application/json"};
@@ -20,13 +20,14 @@ Deno.serve(async(req)=>{
  const keys=[Deno.env.get("POK_API_KEY_SECRET")?.trim(),Deno.env.get("POK_API_KEY")?.trim()].filter((k,i,all)=>k&&all.indexOf(k)===i);
  if(!keys.length)return reply(200,{configured:false,connected:false,issuanceEnabled:false,message:"No POK API secret configured"});
  let requestBody:Record<string,unknown>={};try{requestBody=await req.json();}catch{}
- if(requestBody.action==="founderStatus"){
+ if(requestBody.action==="founderStatus"||requestBody.action==="resendFounderAcceptance"){
  const tag="PF-FOUNDER-CYBER-VALIDATION-01";
- let result:Response|undefined;
- for(const secret of keys){result=await fetch("https://api.pok.tech/credential?"+new URLSearchParams({tags:tag}),{headers:{Authorization:"ApiKey "+secret,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)});if(result.status!==401&&result.status!==403)break;}
+ let result:Response|undefined;let activeKey:string|undefined;
+ for(const secret of keys){activeKey=secret;result=await fetch("https://api.pok.tech/credential?"+new URLSearchParams({tags:tag}),{headers:{Authorization:"ApiKey "+secret,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)});if(result.status!==401&&result.status!==403)break;}
  if(!result?.ok)return reply(200,{ok:false,providerStatus:result?.status,message:"POK credential lookup failed."});
  const page=await result.json();
  if(!Array.isArray(page.data))return reply(200,{ok:false,message:"Unexpected credential list response."});
+ if(requestBody.action==="resendFounderAcceptance"){const pending=page.data.filter((item:Record<string,unknown>)=>item.state==="waitingForApproval"&&typeof item.id==="string"&&/^[0-9a-zA-Z_-]{1,100}$/.test(item.id));if(pending.length!==1||page.pagination?.next||page.data.length!==1)return reply(200,{ok:false,message:"A single pending founder validation credential is required. Check Awards before resending."});const sent=await fetch("https://api.pok.tech/credential/"+encodeURIComponent(pending[0].id)+"/resend-approval-request",{method:"POST",headers:{Authorization:"ApiKey "+activeKey,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)});return reply(200,{ok:sent.ok,providerStatus:sent.status,message:sent.ok?"POK accepted the resend request. Open the recipient email to accept.":"POK rejected the resend request; check Awards or its resend rate limit."});}
  const records=page.data.slice(0,20).map((item:Record<string,unknown>)=>{let viewUrl="";try{const u=new URL(String(item.viewUrl||""));if(u.protocol==="https:"&&(u.hostname==="pok.tech"||u.hostname.endsWith(".pok.tech"))&&!u.username&&!u.password)viewUrl=u.href;}catch{}return {id:String(item.id||""),state:String(item.state||"unknown"),viewUrl};});
  return reply(200,{ok:true,tag,records,hasMore:!!page.pagination?.next,message:records.length?"Provider records found. State is reported directly by POK; confirm acceptance in Awards.":"No credential with the founder validation tag was found."});
  }
