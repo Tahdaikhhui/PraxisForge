@@ -1,0 +1,3 @@
+alter table public.praxisforge_credential_reviews add column if not exists approved_payload jsonb, add column if not exists provider_state text;
+comment on column public.praxisforge_credential_reviews.approved_payload is 'Privileged reviewer-only issuance payload: verified firstName, lastName, score, allRequiredCompleted, recipientConsent, customParameters. Never derived from client score alone.';
+revoke insert,update,delete on public.praxisforge_credential_reviews from anon,authenticated;
