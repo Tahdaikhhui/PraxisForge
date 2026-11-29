@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=38"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=39"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -211,9 +211,12 @@ try:
         # Synthetic fixture exercises actual certificate eligibility and download, not real learner completion.
         page.evaluate("""()=>{let d=PF_ENGINE.empty();for(const m of PF_ENGINE.credential(d,'analytics').required){d=PF_ENGINE.record(d,m.id,m.kind==='simulation'?{actions:m.actions.slice(0,4).map(a=>a.id),note:'Synthetic QA handoff for certificate testing.'}:Object.fromEntries(m.fields.map(f=>[f.id,f.type==='report'?f.expected.join(' ')+' '+Array.from({length:50},(_,i)=>'evidence'+i).join(' '):f.expected])));}localStorage.setItem('praxisforge-progress-v1',JSON.stringify(d));}""")
         page.reload()
-        award=page.locator(".pf-award").filter(has=page.get_by_role("heading",name="Data Analytics",exact=True))
+        assert page.locator(".pf-award").count()>=8
+        page.goto(URL+"#certificates/analytics")
+        assert page.locator("#certificateContent .pf-award[data-eligible=true]").count()==1
+        award=page.locator("#certificateContent .pf-award")
         # Select the single eligible award regardless of department display name.
-        award=page.locator(".pf-award").filter(has=page.get_by_role("button",name="Generate my certificate"))
+        award=page.locator("#certificateContent .pf-award").filter(has=page.get_by_role("button",name="Generate my certificate"))
         award.get_by_role("textbox",name="Learner name for certificate").fill("QA Test Learner")
         award.get_by_role("button",name="Generate my certificate").click()
         with page.expect_download() as d: award.get_by_role("button",name="Download local award record (JSON)").click()
