@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=40"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=41"
         page.get_by_text("Online learning",exact=True).wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -197,6 +197,13 @@ try:
         assert page.get_by_role("heading",name="Result: 100%",exact=True).is_visible()
         page.goto(URL+"#passport")
         page.screenshot(path=str(OUT/"passport-mobile-english.png"),full_page=True)
+        page.evaluate("()=>PF_SET_QA_TRACKS(['cyber'])")
+        cyber=page.evaluate("()=>PF_PROGRESS_METRICS().find(t=>t.dept==='cyber')")
+        assert cyber["completion"]==100 and cyber["mastered"]==cyber["total"] and cyber["average"]==100 and cyber["test"]
+        page.goto(URL+"#certificates/cyber")
+        assert page.locator("#certificateContent .pf-award[data-eligible=true]").count()==1
+        page.evaluate("()=>PF_SET_QA_TRACKS([])")
+        page.goto(URL+"#passport")
         # Verify isolated QA certificate path, including watermark and unchanged actual progress.
         original=page.evaluate("()=>localStorage.getItem('praxisforge-progress-v1')")
         page.evaluate("()=>document.querySelector('#passportContent').append(PF_CERTIFICATE_TEST('analytics'))")
