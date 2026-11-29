@@ -300,7 +300,7 @@ function typingGuard(input){
 function reportEditor(ta){typingGuard(ta);}
 const captureSession=(()=>{const a=new Uint8Array(8);crypto.getRandomValues(a);return Array.from(a,v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();})();
 function protectionMark(m){
- const n=el("div","","integrity-banner");n.append(el("strong","Original work required"),el("p","Training material • PraxisForge • "+m.id+" • Session "+captureSession,"small"),el("p","Copying assessment material is discouraged. Type responses yourself. Screenshot and camera capture cannot be reliably prevented by a website.","small"));return n;
+ const n=el("div","","integrity-banner");n.append(el("strong","Original work required"),el("p","Training material • PraxisForge • "+m.id+" • Session "+captureSession,"small"),el("p","PROTECTED LEARNING MATERIAL — Unauthorized copying and redistribution are prohibited. All assessment responses must be your own original work.","integrity-warning"),el("p","Screenshot and camera capture cannot be reliably prevented by a website.","small"));return n;
 }
 
 // Site-wide content-copy deterrence. Editable controls and explicit exports remain available.
