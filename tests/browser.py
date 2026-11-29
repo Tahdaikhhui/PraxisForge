@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=34"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=35"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
         assert page.locator("#language").count()==0
@@ -55,6 +55,7 @@ try:
         assert page.locator("#forgeRail").evaluate("e=>e.inert")
         wait_until(page, lambda: page.locator("header").bounding_box()["height"] <= 72 and page.locator(".forge-motion-clip").bounding_box()["height"] <= 1, "Drawer did not fully collapse")
         assert page.locator(".forge-motion-clip").bounding_box()["height"] <= 1
+        assert page.locator("#forgeRail a:first-child").evaluate("e=>getComputedStyle(e).opacity")=="0"
         center=page.locator(".forge-center").bounding_box()
         assert abs(center["x"]+center["width"]/2-page.viewport_size["width"]/2)<15
         assert page.locator(".forge-center #forgeLock").count()==1
