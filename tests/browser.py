@@ -33,7 +33,7 @@ try:
         page.locator('#curriculumContent a[href="#curriculum/analytics"]').click()
         assert page.get_by_text("Worked example").is_visible()
         assert page.get_by_text("Northstar Retail (fictional) · Business Intelligence").is_visible()
-        assert page.locator(".path-row").count()==4
+        assert page.locator(".path-row").count()==8
         page.screenshot(path=str(OUT/"curriculum-desktop.png"),full_page=True)
         page.locator(".path-row a[href=\"#case/da-work-01\"]").click()
         assert page.locator("#work-net").is_visible()
@@ -41,17 +41,17 @@ try:
         page.get_by_role("textbox",name="Analysis reference").fill("AN-001")
         assert page.get_by_text("Draft saved on this device.").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==18
+        assert page.locator("#missions article").count()==50
         page.locator("#track").select_option("analytics")
-        assert page.locator("#missions article").count()==2
+        assert page.locator("#missions article").count()==6
         page.locator("#language").click()
         assert page.locator("#track").input_value()=="analytics"
         page.locator("#language").click()
-        assert page.locator("#missions article").count()==2
+        assert page.locator("#missions article").count()==6
         page.locator("#status").select_option("passed")
         assert page.locator("#missions article").count()==0
         page.locator("#clearFilters").click()
-        assert page.locator("#missions article").count()==18
+        assert page.locator("#missions article").count()==50
         page.locator("#mode").select_option("decision")
         page.locator("#search").fill("DNS")
         assert page.locator("#missions article").count()==1
@@ -125,13 +125,13 @@ try:
         page.reload()
         assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
-        assert page.locator("#missions article").count()==18
+        assert page.locator("#missions article").count()==50
         page.goto(URL+"#curriculum/analytics")
-        assert page.locator(".path-row").count()==4
+        assert page.locator(".path-row").count()==8
         assert not errors,errors
         b.close()
     (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, Bangla, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))
-    print("PASS: real browser; 44 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
+    print("PASS: real browser; 76 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
 finally:
     proc.terminate()
     proc.wait(timeout=5)
