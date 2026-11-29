@@ -3,6 +3,16 @@ import json, os, subprocess, sys, time, tempfile
 from pathlib import Path
 from urllib.request import urlopen
 from playwright.sync_api import sync_playwright
+def wait_until(page, predicate, description, timeout=10):
+    # Poll from Python via direct evaluation, not Playwright's in-page eval loop.
+    # Keep the production CSP enabled and fail with the actual geometry/state.
+    deadline=time.monotonic()+timeout
+    while True:
+        if predicate(): return
+        if time.monotonic()>=deadline:
+            raise AssertionError(f"{description}; header={page.locator('header').bounding_box()}, drawer={page.locator('.forge-motion-clip').bounding_box()}")
+        page.wait_for_timeout(40)
+
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"validation-artifacts"
 OUT.mkdir(exist_ok=True)
@@ -43,7 +53,7 @@ try:
         page.locator("#forgeFold").click()
         assert page.locator("#forgeFold").get_attribute("aria-expanded")=="false"
         assert page.locator("#forgeRail").evaluate("e=>e.inert")
-        page.wait_for_function("""() => document.querySelector("header").getBoundingClientRect().height <= 72 && document.querySelector(".forge-motion-clip").getBoundingClientRect().height <= 1""")
+        wait_until(page, lambda: page.locator("header").bounding_box()["height"] <= 72 and page.locator(".forge-motion-clip").bounding_box()["height"] <= 1, "Drawer did not fully collapse")
         assert page.locator(".forge-motion-clip").bounding_box()["height"] <= 1
         center=page.locator(".forge-center").bounding_box()
         assert abs(center["x"]+center["width"]/2-page.viewport_size["width"]/2)<15
@@ -58,11 +68,11 @@ try:
         assert page.locator("#forgeFold").is_enabled()
         page.locator("#forgeFold").click()
         page.locator("#forgeFold").click()
-        page.wait_for_function("""() => getComputedStyle(document.querySelector("#forgeRail a:last-child")).opacity === "1" && document.querySelector(".forge-motion-clip").getBoundingClientRect().height > 40""")
+        wait_until(page, lambda: page.locator("#forgeRail a:last-child").evaluate("e=>getComputedStyle(e).opacity") == "1" and page.locator(".forge-motion-clip").bounding_box()["height"] > 40, "Drawer did not fully reopen")
         assert not page.locator("#forgeRail").evaluate("e=>e.inert")
         page.emulate_media(reduced_motion="reduce")
         page.locator("#forgeFold").click()
-        page.wait_for_function("""() => document.querySelector(".forge-motion-clip").getBoundingClientRect().height <= 1""")
+        wait_until(page, lambda: page.locator(".forge-motion-clip").bounding_box()["height"] <= 1, "Reduced-motion drawer did not collapse")
         assert page.locator(".forge-motion-clip").bounding_box()["height"] <= 1
         page.locator("#forgeFold").click()
         page.emulate_media(reduced_motion="no-preference")
@@ -196,7 +206,7 @@ try:
         assert "QA Test Learner" in Path(d.value.path()).read_text()
         page.evaluate("(d)=>localStorage.setItem('praxisforge-progress-v1',JSON.stringify(d))",data)
         page.reload()
-        page.wait_for_function("() => !!navigator.serviceWorker.controller")
+        wait_until(page, lambda: page.evaluate("() => !!navigator.serviceWorker.controller"), "Service worker did not take control")
         c.set_offline(True)
         page.reload()
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
