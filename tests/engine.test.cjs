@@ -37,3 +37,7 @@ test("best attempt survives retention limit",()=>{let d=E.record(E.empty(),"net-
 test("communication reports require length and evidence",()=>{const m=P.missions.find(m=>m.id==="comms-project-capstone");const v=Object.fromEntries(m.fields.map(f=>[f.id,f.type==="report"?"short reply":f.expected]));assert.equal(E.assessWork(m.id,v).passed,false);});
 
 test("every track has an integrated capstone and original written deliverables",()=>{for(const dept of Object.keys(P.departments)){const m=P.missions.find(m=>m.id===dept+"-project-capstone");assert.ok(m);assert.ok(m.fields.some(f=>f.type==="report"));assert.ok(m.fields.some(f=>f.type==="number"));}});
+
+require("../src/library.js");
+test("knowledge library has 16 distinct bilingual notes across eight existing domains",()=>{const notes=globalThis.PF_LIBRARY;assert.equal(notes.length,16);assert.equal(new Set(notes.map(n=>n.id)).size,16);for(const id of Object.keys(P.departments)){assert.equal(notes.filter(n=>n.department===id).length,2)}for(const n of notes){assert.ok(P.departments[n.department]);assert.ok(["Foundation","Applied"].includes(n.level));for(const key of ["title","body","example"]){assert.ok(n[key].en.trim());assert.ok(n[key].bn.trim())}}});
+test("all decision options are distinct and answer indexes valid",()=>{for(const m of ds)for(const s of m.steps){assert.ok(Number.isInteger(s.correct)&&s.correct>=0&&s.correct<s.options.length,m.id);for(const lang of ["en","bn"]){assert.equal(new Set(s.options.map(o=>o[lang].trim().toLowerCase())).size,s.options.length,m.id)}}});
