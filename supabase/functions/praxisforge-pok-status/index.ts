@@ -16,8 +16,8 @@ Deno.serve(async(req)=>{
  // Admin authorization is configured server-side; never trust editable user metadata.
  const admin=Deno.env.get("PF_POK_ADMIN_EMAIL");
  if(!admin||!user.email_confirmed_at||String(user.email).toLowerCase()!==admin.toLowerCase())return reply(403,{error:"Administrator access required"});
- const secret=Deno.env.get("POK_API_KEY");
- if(!secret)return reply(200,{configured:false,connected:false,issuanceEnabled:false,message:"POK_API_KEY not configured"});
+ const secret=Deno.env.get("POK_API_KEY_SECRET")?.trim()||Deno.env.get("POK_API_KEY")?.trim();
+ if(!secret)return reply(200,{configured:false,connected:false,issuanceEnabled:false,message:"Neither POK_API_KEY_SECRET nor POK_API_KEY is configured"});
  const response=await fetch("https://api.pok.tech/template",{headers:{Authorization:"ApiKey "+secret,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(10000)});
  if(!response.ok)return reply(200,{configured:true,connected:false,providerStatus:response.status,issuanceEnabled:false,message:"POK template request failed"});
  const data=await response.json();
