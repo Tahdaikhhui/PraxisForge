@@ -48,6 +48,8 @@ jobs:
         run: python tests/projects_browser.py
       - name: Real browser workflow
         run: python tests/browser.py
+      - name: All mission browser audit
+        run: python tests/all_missions_browser.py
       - name: Package deployable site
         run: |
           mkdir -p validation-artifacts
