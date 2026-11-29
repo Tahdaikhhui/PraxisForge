@@ -31,7 +31,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=20"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=21"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
         assert page.locator("#language").count()==0
@@ -137,6 +137,8 @@ try:
         assert page.locator("#work-ip").evaluate("""e=>!e.dispatchEvent(new Event(\"paste\", {bubbles:true,cancelable:true}))""")
         assert page.locator("#work-ip").evaluate("""e=>!e.dispatchEvent(new Event(\"drop\", {bubbles:true,cancelable:true}))""")
         assert page.get_by_text("Original work required",exact=True).is_visible()
+        assert page.locator(".integrity-warning").is_visible()
+        assert page.locator(".integrity-warning").evaluate("e=>getComputedStyle(e).color")=="rgb(153, 27, 27)"
         page.get_by_role("button",name="Validate and submit work").click()
         assert page.get_by_role("heading",name="Result: 100%",exact=True).is_visible()
         page.goto(URL+"#passport")
