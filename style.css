@@ -211,3 +211,20 @@ html[data-theme=night] .theme-orb .orb-wheel{transform:rotate(-300deg)}
 .theme-orb:active:before{transform:translateY(1px);box-shadow:none}
 .theme-orb:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){.theme-orb .orb-wheel{transition:none}}
+
+/* Forge kinetic drawer: intrinsic-height travel, staggered station deployment. */
+header>.forge-fold-shell,html[data-forge-routes=closed] header>.forge-fold-shell{display:grid;grid-template-rows:1fr;opacity:1;visibility:visible;min-height:0;margin:0;overflow:visible;transition:grid-template-rows .38s cubic-bezier(.2,.75,.25,1),opacity .22s ease,visibility 0s}
+.forge-motion-clip{min-height:0;overflow:hidden;padding:0 1px 5px;transition:padding .38s cubic-bezier(.2,.75,.25,1)}
+header>.forge-fold-shell .forge-rail,html[data-forge-routes=closed] header>.forge-fold-shell .forge-rail{padding:4px;border:1px solid var(--border);box-shadow:inset 0 2px 4px #0002,0 3px 0 var(--border)}
+html[data-forge-routes=closed] header>.forge-fold-shell{grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .32s cubic-bezier(.55,0,.75,.35),opacity .24s ease,visibility 0s .32s}
+html[data-forge-routes=closed] .forge-motion-clip{padding-block:0}
+header>.forge-fold-shell .forge-rail{perspective:650px;transform-origin:50% 0}
+header>.forge-fold-shell .forge-rail a{opacity:1;transform:translateY(0) rotateX(0);transform-origin:50% 0;transition:transform .3s cubic-bezier(.2,.8,.25,1),opacity .23s ease,background .18s ease;transition-delay:var(--station-delay,0ms)}
+.forge-rail a:nth-child(1){--station-delay:25ms}.forge-rail a:nth-child(2){--station-delay:55ms}.forge-rail a:nth-child(3){--station-delay:85ms}.forge-rail a:nth-child(4){--station-delay:115ms}.forge-rail a:nth-child(5){--station-delay:145ms}
+html[data-forge-routes=closed] .forge-rail a{opacity:0;transform:translateY(-12px) rotateX(-22deg);transition-delay:0ms;transition-duration:.18s}
+.forge-rail a .station-mark{transition:transform .27s ease,background .18s ease;transition-delay:var(--station-delay,0ms)}
+html[data-forge-routes=closed] .forge-rail a .station-mark{transform:scale(.78);transition-delay:0ms}
+html[data-forge-routes=open] .forge-rail a:hover .station-mark{transform:translateY(-1px)}
+/* Avoid the residual grid gap when collapsed; controls remain accessible. */
+header{row-gap:0}
+@media(prefers-reduced-motion:reduce){header>.forge-fold-shell,html[data-forge-routes=closed] header>.forge-fold-shell,.forge-motion-clip,header>.forge-fold-shell .forge-rail a,.forge-rail a .station-mark{transition:none!important;transform:none!important}}
