@@ -368,15 +368,18 @@ function knowledgeLibrary(dept){
  function labeled(text,input){const n=el("label");n.append(el("span",text),input);return n;}
  controls.append(labeled(tr("Search library","লাইব্রেরি খুঁজুন"),search),labeled(tr("Domain","বিভাগ"),filter),labeled(tr("Level","স্তর"),level),btn(tr("Clear","মুছুন"),()=>{search.value="";filter.value="";level.value="";render();search.focus();}));
  count.setAttribute("role","status");
+ let visibleNotes=[];
  function render(){
  const terms=search.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
  const selected=notes.filter(n=>(!filter.value||n.department===filter.value)&&(!level.value||n.level===level.value)&&terms.every(t=>[n.title.en,n.title.bn,n.body.en,n.body.bn,n.example.en,n.example.bn,P.departments[n.department].name.en,P.departments[n.department].name.bn].join(" ").toLocaleLowerCase().includes(t)));
+ visibleNotes=selected;
  count.textContent=selected.length+" / "+notes.length+" "+tr("original field notes","মৌলিক জ্ঞান নোট");
  result.replaceChildren(...selected.map(n=>{const card=el("article","","panel pf-library-card");card.dataset.track=n.department;card.append(el("p",loc(P.departments[n.department].name)+" / "+(n.level==="Foundation"?tr("Foundation","ভিত্তি"):tr("Applied","প্রয়োগ")),"eyebrow"),el("h3",loc(n.title)),el("p",loc(n.body)),add(el("div","","pf-worked"),el("strong",tr("Worked example","সমাধানসহ উদাহরণ")),el("p",loc(n.example))),add(el("div","","actions"),link(tr("Field guide","নির্দেশিকা"),"#curriculum/"+n.department,"button"),link(tr("Practice missions","অনুশীলন"),"#lab/"+n.department,"button")));const sources=globalThis.PF_LIBRARY_SOURCES?.[n.department]||[];if(sources.length){const details=el("details","","pf-note-sources");details.append(el("summary",tr("Further reading (external)","অতিরিক্ত পাঠ (বহিরাগত)")),el("p",tr("Supplemental domain resources; not independent verification of this note.","বিভাগের অতিরিক্ত উৎস; এই নোটের স্বাধীন যাচাই নয়।"),"small"));for(const [label,url] of sources){const a=link(label,url);a.target="_blank";a.rel="noopener noreferrer";details.append(add(el("p"),a));}card.append(details);}return card;}));
  if(!selected.length)result.append(el("p",tr("No matching notes. Try another term or clear filters.","কোনো নোট মেলেনি। অন্য শব্দ ব্যবহার করুন বা ফিল্টার মুছুন।"),"panel"));
  }
  search.addEventListener("input",render);filter.addEventListener("change",render);level.addEventListener("change",render);
- root.append(title,controls,count,result);render();return root;
+ const pack=btn(tr("Download displayed notes (.txt)","দেখানো নোট ডাউনলোড করুন (.txt)"),()=>{if(!visibleNotes.length){count.textContent=tr("No notes available to download.","ডাউনলোডের জন্য নোট নেই।");return;}const lines=[tr("PraxisForge professional field notes","PraxisForge পেশাগত জ্ঞান নোট"),tr("Original educational practice material. External references require internet access.","মৌলিক শিক্ষা অনুশীলনের উপকরণ। বহিরাগত উৎসের জন্য ইন্টারনেট প্রয়োজন।"),""];for(const n of visibleNotes){lines.push(loc(n.title),loc(P.departments[n.department].name)+" / "+n.level,loc(n.body),tr("Worked example: ","সমাধানসহ উদাহরণ: ")+loc(n.example),...(globalThis.PF_LIBRARY_SOURCES?.[n.department]||[]).map(([title,url])=>title+" — "+url),"");}download("PraxisForge-field-notes.txt",lines.join("\n"),"text/plain;charset=utf-8");});
+ root.append(title,controls,add(el("div","","actions"),pack),count,result);render();return root;
 }
 function resources(dept){
  const n=$("resourceContent");n.replaceChildren(knowledgeLibrary(dept),learningBridge(),add(el("div","","grid two"),...Object.entries(P.departments).map(([id,d])=>{const q=add(el("article","","panel resource-track"),el("span",d.icon,"dept-icon"),el("h2",d.name.en),el("p",studyMap[id]),link("Find resources ↗",hubLibrary(id)),link("Return to internship","#curriculum/"+id));q.dataset.track=id;return q;})));
