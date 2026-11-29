@@ -227,6 +227,7 @@ try:
         page.evaluate("(d)=>localStorage.setItem('praxisforge-progress-v1',JSON.stringify(d))",data)
         page.reload()
         wait_until(page, lambda: page.evaluate("() => !!navigator.serviceWorker.controller"), "Service worker did not take control")
+        page.goto(URL+"#passport")
         c.set_offline(True)
         page.reload()
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
@@ -251,7 +252,7 @@ try:
             elif "/rest/v1/learner_progress" in u: payload=[]
             elif "/auth/v1/logout" in u: payload={}
             else: payload={"external":{"google":True,"github":True}}
-            route.fulfill(status=200,json=payload,headers={"access-control-allow-origin":"*"})
+            route.fulfill(status=200,json=payload,headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey,authorization,content-type","access-control-allow-methods":"GET,POST,PUT,OPTIONS"})
         auth.route("https://djxoywjuxdxpojywuhkc.supabase.co/**",mock_auth)
         q=auth.new_page()
         q.goto(URL)
