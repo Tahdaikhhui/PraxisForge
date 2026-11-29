@@ -43,7 +43,7 @@ try:
         page.locator("#forgeFold").click()
         assert page.locator("#forgeFold").get_attribute("aria-expanded")=="false"
         assert page.locator("#forgeRail").evaluate("e=>e.inert")
-        page.wait_for_function("document.querySelector(\"header\").getBoundingClientRect().height <= 72")
+        page.wait_for_function("""() => document.querySelector("header").getBoundingClientRect().height <= 72 && document.querySelector(".forge-motion-clip").getBoundingClientRect().height <= 1""")
         assert page.locator(".forge-motion-clip").bounding_box()["height"] <= 1
         center=page.locator(".forge-center").bounding_box()
         assert abs(center["x"]+center["width"]/2-page.viewport_size["width"]/2)<15
@@ -58,10 +58,11 @@ try:
         assert page.locator("#forgeFold").is_enabled()
         page.locator("#forgeFold").click()
         page.locator("#forgeFold").click()
-        page.wait_for_function("getComputedStyle(document.querySelector(\"#forgeRail a:last-child\")).opacity === \"1\"")
+        page.wait_for_function("""() => getComputedStyle(document.querySelector("#forgeRail a:last-child")).opacity === "1" && document.querySelector(".forge-motion-clip").getBoundingClientRect().height > 40""")
         assert not page.locator("#forgeRail").evaluate("e=>e.inert")
         page.emulate_media(reduced_motion="reduce")
         page.locator("#forgeFold").click()
+        page.wait_for_function("""() => document.querySelector(".forge-motion-clip").getBoundingClientRect().height <= 1""")
         assert page.locator(".forge-motion-clip").bounding_box()["height"] <= 1
         page.locator("#forgeFold").click()
         page.emulate_media(reduced_motion="no-preference")
@@ -195,7 +196,7 @@ try:
         assert "QA Test Learner" in Path(d.value.path()).read_text()
         page.evaluate("(d)=>localStorage.setItem('praxisforge-progress-v1',JSON.stringify(d))",data)
         page.reload()
-        page.wait_for_function("!!navigator.serviceWorker.controller")
+        page.wait_for_function("() => !!navigator.serviceWorker.controller")
         c.set_offline(True)
         page.reload()
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
