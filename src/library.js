@@ -46,5 +46,16 @@ const extra=[
 ["research","transfer-test","Transfer and repeatability","স্থানান্তর ও পুনরাবৃত্তিযোগ্যতা","Applied","Test whether an improvement holds on a new task or setting under comparable conditions. Separate repeated measurement on the original example from transfer to genuinely unseen cases.","তুলনীয় শর্তে উন্নতি নতুন কাজ বা পরিবেশে টিকে কি না পরীক্ষা করুন। মূল উদাহরণে পুনরায় পরিমাপ ও প্রকৃত অদেখা কেসে স্থানান্তর আলাদা করুন।","A scheduling method that improves one factory should be tested on an independent factory scenario before claiming general effectiveness.","এক কারখানায় উন্নত সময়সূচি পদ্ধতির সাধারণ কার্যকারিতা দাবি করার আগে স্বাধীন কারখানা পরিস্থিতিতে পরীক্ষা করুন।"]
 ];
 rows.push(...extra);
+const sourceMap={
+it:[["Microsoft Learn — Windows networking troubleshooting","https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/networking-overview"],["Microsoft Learn — DNS client troubleshooting","https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/troubleshoot-dns-client-resolution-issues"]],
+cyber:[["NIST SP 800-61 Rev. 3 — incident response","https://csrc.nist.gov/pubs/sp/800/61/r3/final"]],
+ops:[["GAO — Green Book internal control overview (US federal context)","https://www.gao.gov/blog/strengthening-accountability-federal-government-our-updates-green-book"],["UK Government Data Quality Framework","https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework"]],
+analytics:[["UK Government Data Quality Framework","https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework"]],
+software:[["ISTQB — Foundation Level v4.0 syllabus overview","https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/"]],
+comms:[["AHRQ TeamSTEPPS — SBAR structured communication (healthcare context)","https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"]],
+finance:[["OpenStax — budgets and evaluation","https://openstax.org/books/principles-managerial-accounting/pages/7-5-explain-how-budgets-are-used-to-evaluate-goals"],["OpenStax — financial and managerial accounting","https://openstax.org/books/principles-managerial-accounting/pages/1-2-distinguish-between-financial-and-managerial-accounting"]],
+research:[["CDC — Program Evaluation Framework","https://www.cdc.gov/evaluation/php/evaluation-framework/index.html"],["CDC — Evaluation standards","https://www.cdc.gov/evaluation/php/evaluation-framework/about-evaluation-standards.html"]]
+};
+g.PF_LIBRARY_SOURCES=sourceMap;
 g.PF_LIBRARY=rows.map(([department,id,en,bn,level,body,bodyBn,example,exampleBn])=>({department,id,title:{en,bn},level,body:{en:body,bn:bodyBn},example:{en:example,bn:exampleBn}}));
 })(globalThis);
