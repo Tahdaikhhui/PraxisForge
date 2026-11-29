@@ -31,7 +31,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=31"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=32"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
         assert page.locator("#language").count()==0
@@ -131,10 +131,16 @@ try:
         d.value.save_as(str(OUT/"training-portfolio.txt"))
         assert page.locator("html").get_attribute("lang")=="en"
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
-        page.locator("#theme").click()
+        page.locator("#theme").select_option("dark")
         assert page.locator("html").get_attribute("data-theme")=="dark"
         page.screenshot(path=str(OUT/"passport-dark.png"),full_page=True)
-        page.locator("#theme").click()
+        page.locator("#theme").select_option("night")
+        assert page.locator("html").get_attribute("data-theme")=="night"
+        assert page.locator("body").evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(12, 13, 10)"
+        page.screenshot(path=str(OUT/"passport-warm-night.png"),full_page=True)
+        page.reload()
+        assert page.locator("#theme").input_value()=="night"
+        page.locator("#theme").select_option("light")
         assert page.locator("html").get_attribute("data-theme")=="light"
         page.emulate_media(media="print")
         assert not page.locator("header").is_visible()
