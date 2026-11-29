@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=37"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=38"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -232,6 +232,45 @@ try:
         page.goto(URL+"#curriculum/analytics")
         assert page.locator(".path-row").count()==14
         assert not errors,errors
+        # Mock only authentication endpoints; exercise real account UI and browser persistence.
+        auth=b.new_context(viewport={"width":1440,"height":960},service_workers="block")
+        identity={"id":"qa-user","email":"qa@example.invalid","email_confirmed_at":"2026-01-01T00:00:00Z","user_metadata":{"full_name":"QA Session Learner"},"app_metadata":{"provider":"google"}}
+        state={"offline":False,"refreshes":0}
+        def mock_auth(route):
+            u=route.request.url
+            if state["offline"]:
+                route.abort()
+                return
+            if "/auth/v1/token" in u:
+                state["refreshes"]+=1
+                payload={"access_token":"qa-renewed","refresh_token":"qa-refresh-new","expires_in":3600}
+            elif "/auth/v1/user" in u: payload=identity
+            elif "/rest/v1/learner_progress" in u: payload=[]
+            elif "/auth/v1/logout" in u: payload={}
+            else: payload={"external":{"google":True,"github":True}}
+            route.fulfill(status=200,json=payload,headers={"access-control-allow-origin":"*"})
+        auth.route("https://djxoywjuxdxpojywuhkc.supabase.co/**",mock_auth)
+        q=auth.new_page()
+        q.goto(URL)
+        q.evaluate("""()=>localStorage.setItem("tohkkhui-ecosystem-auth-v1",JSON.stringify({access_token:"qa-access",refresh_token:"qa-refresh",expires_at:1}))""")
+        q.reload()
+        q.get_by_role("button",name="Open personal learner dashboard").wait_for()
+        assert state["refreshes"]==1
+        q.goto(URL+"#passport")
+        q.get_by_role("button",name="Open personal learner dashboard").wait_for()
+        q2=auth.new_page()
+        q2.goto(URL)
+        q2.get_by_role("button",name="Open personal learner dashboard").wait_for()
+        state["offline"]=True
+        q2.reload()
+        q2.get_by_role("button",name="Reconnect saved learner session").wait_for()
+        assert q2.evaluate("""()=>!!localStorage.getItem("tohkkhui-ecosystem-auth-v1")""")
+        state["offline"]=False
+        q2.get_by_role("button",name="Reconnect saved learner session").click()
+        q2.get_by_role("button",name="Open personal learner dashboard").wait_for()
+        q2.get_by_role("button",name="Sign out of this session").click()
+        q.get_by_role("button",name="Sign in or create account").wait_for()
+        auth.close()
         b.close()
     (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, English, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))
     print("PASS: real browser; 128 missions; 100% decision and 90% simulation; export, persistence, English, mobile, offline")
