@@ -12,3 +12,6 @@ This is a static learning application. Do not enter real employee information or
 - Review input bounds, encoding and DOM insertion; use textContent for untrusted text, no eval or arbitrary command execution. Keep browser local data free of real credentials and confidential information.
 - CI must pass engine, syntax and real browser tests before publication. Review dependencies, GitHub Actions permissions, branch protections and third-party actions; pin verified commit SHAs and rotate secrets where relevant. Never bypass failed validation.
 - Future high-stakes certification requires authenticated server-side assessments, protected question storage, per-attempt variation, signed credentials, rate limiting, access controls and independent review. No client-only method guarantees originality or prevents screenshots or external cameras.
+
+## Local award integrity
+Award eligibility recomputes scores from submitted evidence at issuance. The record includes assignment scores and an unsigned SHA-256-derived reference; this is not a signature, authentication or proof of issuer identity. Retention preserves best attempts. Local records and all answer keys remain editable/accessible to the browser owner. A real issuer must hold signing keys and grading logic exclusively on a trusted server. Never put private keys or service-role secrets in GitHub Pages.
