@@ -31,12 +31,14 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=32"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=33"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
         assert page.locator("#language").count()==0
         assert page.locator("html").get_attribute("lang")=="en"
         assert page.locator("html").get_attribute("data-theme")=="light"
+        assert page.locator("#theme svg .orb-wheel path").count()==3
+        assert page.locator("#theme").bounding_box()["width"] <= 44
         assert page.locator(".heroArt img").evaluate("e=>e.complete && e.naturalWidth>0")
         page.locator("#forgeFold").click()
         assert page.locator("#forgeFold").get_attribute("aria-expanded")=="false"
@@ -131,16 +133,17 @@ try:
         d.value.save_as(str(OUT/"training-portfolio.txt"))
         assert page.locator("html").get_attribute("lang")=="en"
         assert page.get_by_text("The disconnected workstation · 100%").is_visible()
-        page.locator("#theme").select_option("dark")
+        page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme")=="dark"
         page.screenshot(path=str(OUT/"passport-dark.png"),full_page=True)
-        page.locator("#theme").select_option("night")
+        page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme")=="night"
         assert page.locator("body").evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(12, 13, 10)"
         page.screenshot(path=str(OUT/"passport-warm-night.png"),full_page=True)
         page.reload()
-        assert page.locator("#theme").input_value()=="night"
-        page.locator("#theme").select_option("light")
+        assert page.locator("#theme").get_attribute("data-current-theme")=="night"
+        assert "Warm Night" in page.locator("#theme").get_attribute("aria-label")
+        page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme")=="light"
         page.emulate_media(media="print")
         assert not page.locator("header").is_visible()
