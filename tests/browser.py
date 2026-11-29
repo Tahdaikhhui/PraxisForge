@@ -25,6 +25,8 @@ try:
         page.goto(URL)
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("#departments article").count()==8
+        assert page.locator("#language").count()==0
+        assert page.locator("html").get_attribute("lang")=="en"
         assert page.locator("html").get_attribute("data-theme")=="light"
         assert page.locator(".heroArt img").evaluate("e=>e.complete && e.naturalWidth>0")
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
@@ -44,9 +46,7 @@ try:
         assert page.locator("#missions article").count()==50
         page.locator("#track").select_option("analytics")
         assert page.locator("#missions article").count()==6
-        page.locator("#language").click()
         assert page.locator("#track").input_value()=="analytics"
-        page.locator("#language").click()
         assert page.locator("#missions article").count()==6
         page.locator("#status").select_option("passed")
         assert page.locator("#missions article").count()==0
@@ -101,9 +101,8 @@ try:
         with page.expect_download() as d: page.locator("#portfolio").click()
         assert "Not an independently verified credential" in Path(d.value.path()).read_text()
         d.value.save_as(str(OUT/"training-portfolio.txt"))
-        page.locator("#language").click()
-        assert page.locator("html").get_attribute("lang")=="bn"
-        assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
+        assert page.locator("html").get_attribute("lang")=="en"
+        assert page.get_by_text("The disconnected workstation · 100%").is_visible()
         page.locator("#theme").click()
         assert page.locator("html").get_attribute("data-theme")=="dark"
         page.screenshot(path=str(OUT/"passport-dark.png"),full_page=True)
@@ -119,19 +118,19 @@ try:
             page.screenshot(path=str(OUT/("mobile-"+view[1:].replace("/","-")+".png")),full_page=True)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])")
         page.goto(URL+"#passport")
-        page.screenshot(path=str(OUT/"passport-mobile-bangla.png"),full_page=True)
+        page.screenshot(path=str(OUT/"passport-mobile-english.png"),full_page=True)
         page.wait_for_function("!!navigator.serviceWorker.controller")
         c.set_offline(True)
         page.reload()
-        assert page.get_by_text("বিচ্ছিন্ন ওয়ার্কস্টেশন · 100%").is_visible()
+        assert page.get_by_text("The disconnected workstation · 100%").is_visible()
         page.locator('nav a[href="#lab"]').click()
         assert page.locator("#missions article").count()==50
         page.goto(URL+"#curriculum/analytics")
         assert page.locator(".path-row").count()==8
         assert not errors,errors
         b.close()
-    (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, Bangla, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))
-    print("PASS: real browser; 76 missions; 100% decision and 90% simulation; export, persistence, Bangla, mobile, offline")
+    (OUT/"browser-validation.json").write_text(json.dumps({"status":"passed","scope":"Chromium synthetic mission and simulation; wrong-order recovery, scoring, exports, persistence, English, mobile, filters, print layout, GitHub Pages subpath and offline reload"},indent=2))
+    print("PASS: real browser; 76 missions; 100% decision and 90% simulation; export, persistence, English, mobile, offline")
 finally:
     proc.terminate()
     proc.wait(timeout=5)
