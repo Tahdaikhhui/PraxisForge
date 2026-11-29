@@ -37,3 +37,12 @@ test("best attempt survives retention limit",()=>{let d=E.record(E.empty(),"net-
 test("communication reports require length and evidence",()=>{const m=P.missions.find(m=>m.id==="comms-project-capstone");const v=Object.fromEntries(m.fields.map(f=>[f.id,f.type==="report"?"short reply":f.expected]));assert.equal(E.assessWork(m.id,v).passed,false);});
 
 test("every track has an integrated capstone and original written deliverables",()=>{for(const dept of Object.keys(P.departments)){const m=P.missions.find(m=>m.id===dept+"-project-capstone");assert.ok(m);assert.ok(m.fields.some(f=>f.type==="report"));assert.ok(m.fields.some(f=>f.type==="number"));}});
+
+require("../src/library.js");
+test("knowledge library has 40 distinct bilingual notes across eight existing domains",()=>{const notes=globalThis.PF_LIBRARY;assert.equal(notes.length,40);assert.equal(new Set(notes.map(n=>n.id)).size,40);for(const id of Object.keys(P.departments)){assert.equal(notes.filter(n=>n.department===id).length,5)}for(const n of notes){assert.ok(P.departments[n.department]);assert.ok(["Foundation","Applied"].includes(n.level));for(const key of ["title","body","example"]){assert.ok(n[key].en.trim());assert.ok(n[key].bn.trim())}}});
+test("all decision options are distinct and answer indexes valid",()=>{for(const m of ds)for(const s of m.steps){assert.ok(Number.isInteger(s.correct)&&s.correct>=0&&s.correct<s.options.length,m.id);for(const lang of ["en","bn"]){assert.equal(new Set(s.options.map(o=>o[lang].trim().toLowerCase())).size,s.options.length,m.id)}}});
+
+require("../src/assessment-hints.js");
+test("all 52 decision items have distinct stable identifiers and question-specific bilingual second hints",()=>{const qs=ds.flatMap(m=>m.steps);assert.equal(qs.length,52);assert.equal(new Set(qs.map(s=>s.questionId)).size,52);assert.equal(new Set(qs.map(s=>s.hint2.en)).size,52);for(const q of qs){assert.ok(q.hint2.en.trim()&&q.hint2.bn.trim());assert.equal(q.weight,1);assert.ok(q.reviewStatus.includes("independent review pending"))}});
+
+test("all domains include HTTPS supplemental reading sources with labels",()=>{const sources=globalThis.PF_LIBRARY_SOURCES;for(const id of Object.keys(P.departments)){assert.ok(sources[id].length);for(const [label,url] of sources[id]){assert.ok(label.trim());assert.equal(new URL(url).protocol,"https:")}}});

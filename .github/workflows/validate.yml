@@ -21,11 +21,15 @@ jobs:
           node-version: '22'
       - name: Unit tests and syntax
         run: |
-          node --test tests/engine.test.cjs
+          node --test tests/engine.test.cjs tests/projects.test.cjs
           node --check src/content.js
           node --check src/expansion.js
           node --check src/practical.js
           node --check src/guides.js
+          node --check src/library.js
+          node --check src/assessment-hints.js
+          node --check src/projects.js
+          node --check src/project-studio.js
           node --check src/engine.js
           node --check src/app.js
           node --check src/account.js
@@ -40,12 +44,16 @@ jobs:
         run: |
           python -m pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
+      - name: Project Studio browser workflow
+        run: python tests/projects_browser.py
       - name: Real browser workflow
         run: python tests/browser.py
+      - name: All mission browser audit
+        run: python tests/all_missions_browser.py
       - name: Package deployable site
         run: |
           mkdir -p validation-artifacts
-          zip -r validation-artifacts/PraxisForge-site.zip index.html verify.html trust.html trust-theme.js style.css sw.js manifest.webmanifest assets src
+          zip -r validation-artifacts/PraxisForge-site.zip index.html about.html verify.html trust.html trust-theme.js style.css sw.js manifest.webmanifest assets src
       - name: Upload real validation evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -77,7 +85,7 @@ jobs:
         uses: actions/configure-pages@v6.0.0
       - run: |
           mkdir -p public
-          cp -r index.html verify.html trust.html trust-theme.js style.css sw.js manifest.webmanifest assets src public/
+          cp -r index.html about.html verify.html trust.html trust-theme.js style.css sw.js manifest.webmanifest assets src public/
           touch public/.nojekyll
       - uses: actions/upload-pages-artifact@v5.0.0
         with:

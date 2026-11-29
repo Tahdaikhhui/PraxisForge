@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=56"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=58"
         page.get_by_text("Online learning",exact=True).wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -84,12 +84,22 @@ try:
         page.emulate_media(reduced_motion="no-preference")
         page.screenshot(path=str(OUT/"overview-desktop.png"),full_page=True)
         page.locator('nav a[href="#resources"]').click()
-        assert page.get_by_role("heading",name="Learn. Then apply.").is_visible()
+        assert page.get_by_role("heading",name="Professional knowledge library").is_visible()
+        assert page.locator(".pf-library-card").count()==40
+        page.locator("#pfLibraryTrack").select_option("analytics")
+        assert page.locator(".pf-library-card").count()==5
+        page.locator("#pfLibraryLevel").select_option("Foundation")
+        assert page.locator(".pf-library-card").count()==2
+        page.locator("#pfLibrarySearch").fill("not-a-real-concept")
+        assert page.locator(".pf-library-card").count()==0
+        page.locator(".pf-library-controls").get_by_role("button",name="Clear").click()
+        assert page.locator(".pf-library-card").count()==40
+        page.screenshot(path=str(OUT/"knowledge-library.png"),full_page=True)
         assert page.get_by_role("link",name="Explore free resource library ↗").get_attribute("href")=="https://tahdaikhhui.github.io/Tohkkhui-Learning-Hub/#library"
         page.locator('nav a[href="#curriculum"]').click()
         assert page.locator("#curriculumContent article").count()==8
         page.locator('#curriculumContent a[href="#curriculum/analytics"]').click()
-        assert page.get_by_text("Worked example").is_visible()
+        assert page.locator("#curriculumContent").get_by_role("heading",name="Worked example",exact=True).is_visible()
         assert page.get_by_role("heading",name="Al-Khwarizmi Nova Analytics",exact=True).is_visible()
         assert page.get_by_role("heading",name="Company policy & professional code of conduct",exact=True).is_visible()
         assert page.locator(".path-row").count()==14
@@ -114,8 +124,15 @@ try:
         assert page.locator("#missions article").count()==1
         page.locator("#search").fill("")
         page.locator('#missions a[href="#case/net-01"]').click()
+        page.get_by_role("button",name="Show hint").click()
+        assert "Hint 1/3" in page.locator(".feedback").inner_text()
+        page.get_by_role("button",name="Next hint").click()
+        assert "Hint 2/3" in page.locator(".feedback").inner_text()
+        page.get_by_role("button",name="Reveal guided explanation").click()
+        assert "Hint 3/3" in page.locator(".feedback").inner_text()
         page.locator('input[name="choice"]').nth(1).check()
         page.get_by_role("button",name="Submit decision").click()
+        assert "Correct answer:" in page.locator(".feedback").inner_text()
         page.get_by_role("button",name="Continue to next task").click()
         page.locator('input[name="choice"]').nth(2).check()
         page.get_by_role("button",name="Submit assessment").click()
