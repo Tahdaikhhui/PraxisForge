@@ -30,3 +30,15 @@ body{font-size:16px;line-height:1.65}body:before{height:3px;background:linear-gr
 .workstation{margin:24px 0;border-left:4px solid var(--accent)}.workstation label{display:block;margin:18px 0;font-weight:650}.workstation textarea{display:block;margin-top:8px;min-height:130px;font-weight:400}.workstation input{margin-top:8px}.workstation label button{font-size:12px;min-height:36px}.workstation .paste-status{font-weight:400}
 
 .workbench-rows{display:grid;gap:6px;margin:12px 0;max-height:250px;overflow:auto}.workbench-rows .evidence-row{display:flex;align-items:center;gap:10px;margin:0;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--panel);font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}.workbench-rows input[type=checkbox]{width:18px;min-height:18px;flex:none;accent-color:var(--accent);margin:0}.command-lab>input{margin-block:6px}.command-lab h3:not(:first-child){margin-top:20px}
+
+/* Distinct fictional employer identity and accessible role handbook. */
+.role-brief{padding:0;overflow:hidden;border:1px solid var(--border);border-radius:20px;--role:#185749;--role-tint:#e8f3ed;--role-ink:#173b2d}
+.role-brief[data-track=it]{--role:#175b78;--role-tint:#e4f3fa;--role-ink:#123e54}
+.role-brief[data-track=cyber]{--role:#70355e;--role-tint:#f5e8f1;--role-ink:#512645}
+.role-brief[data-track=ops]{--role:#526729;--role-tint:#edf2df;--role-ink:#35481a}
+.role-brief[data-track=analytics]{--role:#344f91;--role-tint:#e9edfa;--role-ink:#273b72}
+.role-brief[data-track=software]{--role:#53408d;--role-tint:#eee9fa;--role-ink:#3a2b6b}
+.role-brief[data-track=comms]{--role:#9a492b;--role-tint:#faede3;--role-ink:#713019}
+.role-brief[data-track=finance]{--role:#22644e;--role-tint:#e6f3ec;--role-ink:#194c39}
+.role-brief[data-track=research]{--role:#69522e;--role-tint:#f7efdf;--role-ink:#503c1e}
+.role-banner{background:var(--role);color:#fff;padding:28px 32px}.role-banner .eyebrow{color:#fff;opacity:.9;margin:0 0 12px}.role-banner h2{font-size:clamp(25px,3.5vw,40px);margin:0 0 12px}.role-banner p{margin:7px 0}.role-title{font-weight:700}.role-person{font-size:14px}.role-quote{margin:20px 24px 0;padding:20px 22px;background:var(--role-tint);color:var(--role-ink);border-left:5px solid var(--role);border-radius:0 12px 12px 0;font-size:clamp(17px,2vw,22px);font-weight:650;line-height:1.5}.role-detail{padding:22px 28px}.role-detail summary{font-weight:750;cursor:pointer;color:var(--accent)}.role-detail[open] summary{margin-bottom:18px}.role-section{border-top:1px solid var(--border);margin-top:18px;padding-top:14px}.role-section h3{font-size:16px;margin:0 0 10px}.role-section ul{padding-inline-start:22px;margin:0}.role-section li{padding-block:4px}.role-section li::marker{color:var(--accent)}.role-section:last-child{margin-bottom:8px}@media(max-width:760px){.role-banner{padding:22px}.role-quote{margin:14px 16px 0;padding:16px}.role-detail{padding:18px}}
