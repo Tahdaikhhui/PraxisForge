@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=36"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=37"
         page.get_by_text("Learning shell cached for offline use").wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -197,6 +197,17 @@ try:
         assert page.get_by_role("heading",name="Result: 100%",exact=True).is_visible()
         page.goto(URL+"#passport")
         page.screenshot(path=str(OUT/"passport-mobile-english.png"),full_page=True)
+        # Verify isolated QA certificate path, including watermark and unchanged actual progress.
+        original=page.evaluate("()=>localStorage.getItem('praxisforge-progress-v1')")
+        page.evaluate("()=>document.querySelector('#passportContent').append(PF_CERTIFICATE_TEST('analytics'))")
+        qa=page.locator(".pf-award").last
+        qa.get_by_role("textbox",name="Learner name for certificate").fill("QA Test Learner")
+        qa.get_by_role("button",name="Generate my certificate").click()
+        with page.expect_download() as q: qa.get_by_role("button",name="Download certificate (SVG)").click()
+        assert "TEST CERTIFICATE" in Path(q.value.path()).read_text()
+        with page.expect_download() as q: qa.get_by_role("button",name="Download local award record (JSON)").click()
+        assert json.loads(Path(q.value.path()).read_text())["testOnly"] is True
+        assert page.evaluate("()=>localStorage.getItem('praxisforge-progress-v1')")==original
         # Synthetic fixture exercises actual certificate eligibility and download, not real learner completion.
         page.evaluate("""()=>{let d=PF_ENGINE.empty();for(const m of PF_ENGINE.credential(d,'analytics').required){d=PF_ENGINE.record(d,m.id,m.kind==='simulation'?{actions:m.actions.slice(0,4).map(a=>a.id),note:'Synthetic QA handoff for certificate testing.'}:Object.fromEntries(m.fields.map(f=>[f.id,f.type==='report'?f.expected.join(' ')+' '+Array.from({length:50},(_,i)=>'evidence'+i).join(' '):f.expected])));}localStorage.setItem('praxisforge-progress-v1',JSON.stringify(d));}""")
         page.reload()
