@@ -32,6 +32,7 @@ try:
         assert page.locator("#curriculumContent article").count()==8
         page.locator('#curriculumContent a[href="#curriculum/analytics"]').click()
         assert page.get_by_text("Worked example").is_visible()
+        assert page.get_by_text("Northstar Retail (fictional) · Business Intelligence").is_visible()
         assert page.locator(".path-row").count()==4
         page.screenshot(path=str(OUT/"curriculum-desktop.png"),full_page=True)
         page.locator(".path-row a[href=\"#case/da-work-01\"]").click()
@@ -62,7 +63,8 @@ try:
         page.goto(URL+"#case/lab-network-01")
         page.get_by_role("button",name="Reconnect cable (simulated)").click()
         assert "Blocked actions: 1" in page.locator("#caseContent").inner_text()
-        page.get_by_role("button",name="Inspect adapter and cable").click()
+        page.get_by_role("textbox",name="Command",exact=True).fill("inspect")
+        page.get_by_role("button",name="Run command").click()
         page.get_by_role("button",name="Reconnect cable (simulated)").click()
         page.get_by_role("button",name="Test intranet service").click()
         page.get_by_role("button",name="Record diagnosis and verified outcome").click()
