@@ -104,3 +104,22 @@ html[data-forge-routes=closed]{scroll-padding-top:120px}
 html[data-forge-routes=open]{scroll-padding-top:190px}
 @media(max-width:680px){.forge-rail a{flex-direction:column;text-align:center;gap:4px}.forge-rail .station-mark{width:23px;height:23px;font-size:14px}.station-copy small{display:none}.forge-switch{margin:-6px 0 -3px}.forge-switch button{padding:0 8px}.forge-fold-shell{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.forge-fold-shell,html[data-forge-routes=closed] .forge-fold-shell{transition:none!important}}
+
+/* Forge Panel: machined drawer, mechanical toggles, no floating overlay. */
+.forge-switch{gap:0;flex:0 0 100%;margin:-5px 0 -3px}
+.forge-switch button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;position:relative;isolation:isolate;color:var(--accent)}
+.forge-switch button:before{content:"";position:absolute;inset:7px 3px;border:1px solid var(--border);border-radius:3px;background:linear-gradient(165deg,var(--panel),var(--surface));box-shadow:inset 0 1px 0 #ffffff45,0 2px 0 var(--border);z-index:-1}
+.forge-switch button svg{width:17px;height:17px}
+#forgeLock{border:0}
+#forgeLock[aria-pressed=true]{background:transparent;color:var(--copper)}
+.lock-closed,.lock-open,.fold-plus{display:none}
+button[aria-pressed=true] .lock-closed,button[aria-pressed=false] .lock-open,button[aria-expanded=false] .fold-plus{display:block}
+.forge-fold-shell .forge-rail{background:linear-gradient(180deg,var(--surface),var(--panel));border:1px solid var(--border);border-radius:3px;padding:4px;gap:4px;box-shadow:inset 0 2px 4px #0002,0 3px 0 var(--border)}
+.forge-rail a{border:1px solid var(--border);border-radius:3px;background:linear-gradient(165deg,var(--panel),var(--surface));box-shadow:inset 0 1px 0 #ffffff38,0 2px 0 var(--border);padding:8px 6px}
+.forge-rail a[aria-current=page]{background:var(--accent);color:var(--accentInk);border-color:var(--accent);box-shadow:inset 3px 0 var(--copper),0 2px 0 var(--copper)}
+.forge-rail a[aria-current=page] .station-copy small{color:var(--accentInk)}
+.forge-rail .station-mark{border-radius:2px;border:1px solid var(--border);background:var(--panel);color:var(--accent);box-shadow:inset 0 1px 2px #0002}
+.forge-rail a[aria-current=page] .station-mark{background:var(--accentInk);color:var(--accent)}
+.forge-rail a:hover{transform:none;filter:brightness(1.04)}
+html[data-forge-routes=closed] .forge-fold-shell .forge-rail{padding:0;border:0;box-shadow:none}
+@media(max-width:680px){.forge-rail a{padding:6px 2px}.forge-switch{margin:-4px 0 -2px}}
