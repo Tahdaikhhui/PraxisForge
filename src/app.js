@@ -23,7 +23,7 @@ function overview(){
 function list(){
  const s=E.summary(data),q=$("search").value.trim().toLowerCase(),skill=$("filter").value,mode=$("mode").value,track=$("track").value,status=$("status").value;
  const found=M.filter(m=>(mode||m.kind!=="decision")&&(!track||m.department===track)&&(!skill||m.skill===skill)&&(!mode||m.kind===mode)&&(!status||(status==="new"&&!s.best.has(m.id))||(status==="retry"&&s.best.has(m.id)&&!s.best.get(m.id).passed)||(status==="passed"&&s.best.get(m.id)?.passed))&&[m.title.en,m.brief.en,P.skills[m.skill].en].join(" ").toLowerCase().includes(q));
- const d=P.departments[track];$("trackBrief").replaceChildren();if(d){$("trackBrief").append(workplace(track));const ms=M.filter(m=>m.department===track),passed=ms.filter(m=>s.best.get(m.id)?.passed).length;const panel=add(el("div","","track-brief"),el("span",d.icon,"dept-icon"),add(el("div"),el("h2",loc(d.name)),el("p",loc(d.desc)),el("p",passed+"/"+ms.length+" "+tr("mastered locally","স্থানীয়ভাবে আয়ত্ত"),"small")));panel.dataset.track=track;$("trackBrief").append(panel);}
+ const d=P.departments[track];$("trackBrief").replaceChildren();if(d){$("trackBrief").append(workplace(track,true));const ms=M.filter(m=>m.department===track),passed=ms.filter(m=>s.best.get(m.id)?.passed).length;const panel=add(el("div","","track-brief"),el("span",d.icon,"dept-icon"),add(el("div"),el("h2",loc(d.name)),el("p",loc(d.desc)),el("p",passed+"/"+ms.length+" "+tr("mastered locally","স্থানীয়ভাবে আয়ত্ত"),"small")));panel.dataset.track=track;$("trackBrief").append(panel);}
  $("missionCount").textContent=found.length+" / "+M.length+" "+tr("missions","মিশন");
  const cards=found.slice().sort((a,b)=>Number(a.kind==="decision")-Number(b.kind==="decision")).map(m=>{const a=s.best.get(m.id);const card=add(el("article","","panel mission-card"),add(el("div","","mission-tags"),el("span",m.kind==="simulation"?tr("Project simulation","প্রজেক্ট সিমুলেশন"):m.kind==="deliverable"?tr("Practical deliverable","ব্যবহারিক ডেলিভারেবল"):tr("Optional knowledge check","ঐচ্ছিক জ্ঞান যাচাই"),"tag"),el("span",loc(P.departments[m.department].name),"tag")),el("h3",loc(m.title)),el("p",loc(m.brief)),el("p",slabel(m.skill),"small"),el("p",a?tr("Best result: ","সেরা ফল: ")+a.score+"%":tr("Not attempted","চেষ্টা করা হয়নি"),a?.passed?"good small":"small"),link(tr("Investigate case →","কেস তদন্ত করুন →"),"#case/"+m.id,"button"));card.dataset.track=m.department;return card;});
  $("missions").replaceChildren(...cards);if(!found.length)$("missions").append(el("p",tr("No matching missions. Change the filters.","মিল পাওয়া যায়নি। ফিল্টার বদলান।")));
@@ -67,7 +67,7 @@ function desk(m){
  n.append(exportBtn,status);return n;
 }
 
-function renderCase(){const m=current;if(!m)return;const left=add(el("article","","panel"),el("span",slabel(m.skill),"tag"),el("h2",tr("Case briefing","কেস বিবরণ")),el("p",loc(m.brief)),el("h3",tr("Evidence supplied","প্রদত্ত প্রমাণ")),el("pre",m.kind!=="simulation"?loc(m.evidence).join("\n"):loc(m.initial),"evidence"),el("h3",tr("Learning objective","শিক্ষার লক্ষ্য")),el("p",m.kind==="deliverable"?tr("Produce a correct structured work submission using the evidence.","প্রমাণ থেকে সঠিক কাঠামোবদ্ধ কাজ জমা দিন।"):m.kind==="decision"?tr("Use evidence to choose safe, appropriate next steps and explain the reasoning.","প্রমাণ ব্যবহার করে নিরাপদ উপযুক্ত পদক্ষেপ বাছুন এবং কারণ বুঝুন।"):tr("Complete the ordered investigation, recovery or response, verification and evidence handoff. Blocked actions reduce the score; retry to improve.","সঠিক ক্রমে তদন্ত, পুনরুদ্ধার বা প্রতিক্রিয়া, যাচাই ও প্রমাণ হস্তান্তর করুন। ভুল পদক্ষেপ স্কোর কমায়; আবার চেষ্টা করুন।")),el("p",word("labIntro"),"small"));$("caseContent").replaceChildren(workplace(m.department),el("p",tr("ASSIGNED WORK ORDER","বরাদ্দকৃত কাজ")+" / "+m.id.toUpperCase(),"eyebrow"),el("h1",loc(m.title)),add(el("div","","caseLayout"),left,m.kind==="deliverable"?(finished?workResult(m):work(m)):finished?result(m):m.kind==="decision"?decision(m):simulation(m)));if(m.kind!=="decision")$("caseContent").append(desk(m));if(finished)$("caseContent").append(certificatePanel(m.department));}
+function renderCase(){const m=current;if(!m)return;const left=add(el("article","","panel"),el("span",slabel(m.skill),"tag"),el("h2",tr("Case briefing","কেস বিবরণ")),el("p",loc(m.brief)),el("h3",tr("Evidence supplied","প্রদত্ত প্রমাণ")),el("pre",m.kind!=="simulation"?loc(m.evidence).join("\n"):loc(m.initial),"evidence"),el("h3",tr("Learning objective","শিক্ষার লক্ষ্য")),el("p",m.kind==="deliverable"?tr("Produce a correct structured work submission using the evidence.","প্রমাণ থেকে সঠিক কাঠামোবদ্ধ কাজ জমা দিন।"):m.kind==="decision"?tr("Use evidence to choose safe, appropriate next steps and explain the reasoning.","প্রমাণ ব্যবহার করে নিরাপদ উপযুক্ত পদক্ষেপ বাছুন এবং কারণ বুঝুন।"):tr("Complete the ordered investigation, recovery or response, verification and evidence handoff. Blocked actions reduce the score; retry to improve.","সঠিক ক্রমে তদন্ত, পুনরুদ্ধার বা প্রতিক্রিয়া, যাচাই ও প্রমাণ হস্তান্তর করুন। ভুল পদক্ষেপ স্কোর কমায়; আবার চেষ্টা করুন।")),el("p",word("labIntro"),"small"));$("caseContent").replaceChildren(workplace(m.department,true),el("p",tr("ASSIGNED WORK ORDER","বরাদ্দকৃত কাজ")+" / "+m.id.toUpperCase(),"eyebrow"),el("h1",loc(m.title)),add(el("div","","caseLayout"),left,m.kind==="deliverable"?(finished?workResult(m):work(m)):finished?result(m):m.kind==="decision"?decision(m):simulation(m)));if(m.kind!=="decision")$("caseContent").append(desk(m));if(finished)$("caseContent").append(certificatePanel(m.department));}
 
 function certificatePanel(dept){
  const s=E.summary(data), award=E.credential(data,dept), ms=award.required, passed=award.submitted, eligible=award.eligible;
@@ -97,18 +97,193 @@ $("portfolio").onclick=()=>{const s=E.summary(data);const rows=["PRAXISFORGE —
 $("restore").onchange=async e=>{const f=e.target.files[0];try{if(!f)return;if(f.size>1024*1024)throw Error("File too large");const d=E.normalize(JSON.parse(await f.text()));if(confirm(tr("Replace local progress? Back up first.","স্থানীয় অগ্রগতি বদলাবেন? আগে ব্যাকআপ নিন।"))){save(d);passport();notice(storageOK?tr("Progress restored; scores recalculated.","অগ্রগতি পুনরুদ্ধার; স্কোর পুনর্গণনা হয়েছে।"):tr("Restored in memory only.","শুধু মেমরিতে পুনরুদ্ধার।"));}}catch{notice(tr("Invalid progress file; existing data retained.","অবৈধ অগ্রগতি ফাইল; আগের তথ্য রাখা হয়েছে।"));}finally{e.target.value="";}};
 
 const workplaces={
-it:["Meridian Systems (fictional)","Junior IT Support Engineer","Service Desk","Investigate user tickets, isolate faults, restore authorized services and verify recovery.","মেরিডিয়ান সিস্টেমস (কাল্পনিক)","জুনিয়র আইটি সাপোর্ট ইঞ্জিনিয়ার","সার্ভিস ডেস্ক","ব্যবহারকারীর টিকিট তদন্ত, ত্রুটি শনাক্ত, অনুমোদিত সেবা পুনরুদ্ধার ও যাচাই করুন।"],
-cyber:["Sentinel Harbor (fictional)","Junior Cybersecurity Analyst","Security Operations","Triage alerts, preserve evidence, follow authorized containment and escalate unresolved incidents.","সেন্টিনেল হারবার (কাল্পনিক)","জুনিয়র সাইবার নিরাপত্তা বিশ্লেষক","নিরাপত্তা অপারেশন","সতর্কতা যাচাই, প্রমাণ সংরক্ষণ, অনুমোদিত নিয়ন্ত্রণ ও এস্কালেশন করুন।"],
-ops:["Cedarline Logistics (fictional)","Operations Assistant","Business Operations","Reconcile orders, identify exceptions, document approvals and coordinate handoffs.","সিডারলাইন লজিস্টিকস (কাল্পনিক)","অপারেশন সহকারী","ব্যবসায়িক অপারেশন","অর্ডার মিলান, অসঙ্গতি শনাক্ত, অনুমোদন নথিভুক্ত ও হস্তান্তর করুন।"],
-analytics:["Northstar Retail (fictional)","Junior Data Analyst","Business Intelligence","Clean records, calculate KPIs, validate totals and explain assumptions.","নর্থস্টার রিটেইল (কাল্পনিক)","জুনিয়র ডেটা বিশ্লেষক","ব্যবসায়িক ইন্টেলিজেন্স","রেকর্ড পরিষ্কার, সূচক গণনা, মোট যাচাই ও অনুমান ব্যাখ্যা করুন।"],
-software:["Juniper Digital (fictional)","Junior QA Engineer","Product Engineering","Reproduce defects, verify expected behavior, document tests and advise release readiness.","জুনিপার ডিজিটাল (কাল্পনিক)","জুনিয়র QA ইঞ্জিনিয়ার","প্রোডাক্ট ইঞ্জিনিয়ারিং","ত্রুটি পুনরুৎপাদন, প্রত্যাশিত আচরণ যাচাই, পরীক্ষা নথিভুক্ত ও রিলিজ প্রস্তুতি জানান।"],
-comms:["Harbor Customer Services (fictional)","Client Support Associate","Customer Operations","Clarify requests, write factual updates, manage expectations and escalate issues.","হারবার কাস্টমার সার্ভিসেস (কাল্পনিক)","ক্লায়েন্ট সাপোর্ট সহযোগী","গ্রাহক অপারেশন","অনুরোধ স্পষ্ট করুন, তথ্যভিত্তিক আপডেট লিখুন, প্রত্যাশা ও এস্কালেশন পরিচালনা করুন।"],
-finance:["Alder Finance (fictional)","Finance Operations Assistant","Accounts and Controls","Reconcile ledgers, calculate variances, preserve evidence and flag exceptions.","অল্ডার ফাইন্যান্স (কাল্পনিক)","ফাইন্যান্স অপারেশন সহকারী","হিসাব ও নিয়ন্ত্রণ","লেজার মিলান, পার্থক্য গণনা, প্রমাণ সংরক্ষণ ও অসঙ্গতি জানান।"],
-research:["Oakbridge Research (fictional)","Research Assistant","Evaluation Team","Compare evidence, calculate outcomes, document uncertainty and prepare cautious conclusions.","ওকব্রিজ রিসার্চ (কাল্পনিক)","গবেষণা সহকারী","মূল্যায়ন দল","প্রমাণ তুলনা, ফল গণনা, অনিশ্চয়তা নথিভুক্ত ও সতর্ক সিদ্ধান্ত লিখুন।"]
+  "it": {
+    "company": "Babbage Meridian Systems",
+    "person": "Ada Vale",
+    "role": "Junior IT Support Engineer",
+    "team": "Digital Infrastructure & Service Desk",
+    "mentor": "Charles Orion, Service Desk Lead",
+    "quote": "Restore the service, protect the user, and leave evidence that the fix worked.",
+    "context": "A fictional technology company operating employee workstations, internal applications and network services. Your role is the first line of support, not unrestricted system administration.",
+    "duties": [
+      "Receive, prioritize and document incidents based on business impact and urgency.",
+      "Diagnose endpoint, printer, connectivity, DNS, storage and account-access issues using evidence.",
+      "Apply approved reversible fixes, verify the original service with the user and update the ticket.",
+      "Maintain asset records and communicate outages, recurring issues and escalation status."
+    ],
+    "policy": [
+      "Verify identity before account recovery; never request or store passwords.",
+      "Use least privilege, approved software and documented change authorization.",
+      "Protect user files; obtain approval before destructive or shared-infrastructure changes.",
+      "Escalate suspected compromise, major outages or unresolved faults to the appropriate specialist."
+    ],
+    "deliver": "Incident ticket, diagnostic evidence, authorized remediation, verification and handoff."
+  },
+  "cyber": {
+    "company": "Hypatia Sentinel Nexus",
+    "person": "Aurelia Nyx",
+    "role": "Junior Cybersecurity Analyst",
+    "team": "Security Operations Centre",
+    "mentor": "Cassian Vega, Incident Response Lead",
+    "quote": "Evidence first. Authorization always. Attribution only when supported.",
+    "context": "A fictional security operations team monitoring synthetic enterprise alerts and access records. Your work supports defensive investigation and authorized containment.",
+    "duties": [
+      "Review alerts, correlate event timestamps and identify affected accounts or assets.",
+      "Distinguish false positives, suspected compromise and confirmed incidents.",
+      "Preserve relevant event references, document confidence limits and route containment requests.",
+      "Verify approved containment, maintain an incident timeline and report unresolved questions."
+    ],
+    "policy": [
+      "Investigate only assigned simulated assets and never target external systems.",
+      "Do not open suspicious links, delete logs or expose sensitive information.",
+      "Obtain incident-lead authorization for containment and privilege changes.",
+      "Escalate serious incidents immediately; do not claim attacker identity without evidence."
+    ],
+    "deliver": "Triage record, scoped evidence, response decision, verification and escalation."
+  },
+  "ops": {
+    "company": "Silkroad Atlas Industries",
+    "person": "Leona Atlas",
+    "role": "Operations Assistant",
+    "team": "Procurement & Supply Chain",
+    "mentor": "Marco Solis, Operations Manager",
+    "quote": "A reliable operation is built on accurate records, clear ownership and accountable decisions.",
+    "context": "A fictional distribution company coordinating suppliers, inventory and internal purchasing. Your work keeps goods, records and approvals aligned.",
+    "duties": [
+      "Reconcile purchase orders, accepted receipts, invoices and inventory movements.",
+      "Identify shortages, duplicate invoices, delivery delays and outstanding approvals.",
+      "Coordinate approved contingency plans, owners and handover deadlines.",
+      "Maintain auditable exception records and communicate operational impact."
+    ],
+    "policy": [
+      "Never alter source documents to hide discrepancies.",
+      "Respect purchasing authority and segregation of approval duties.",
+      "Use approved suppliers and protect commercial records.",
+      "Hold unsupported payments or stock adjustments pending review."
+    ],
+    "deliver": "Reconciliation, exception register, approval trail and shift handover."
+  },
+  "analytics": {
+    "company": "Al-Khwarizmi Nova Analytics",
+    "person": "Mira Kepler",
+    "role": "Junior Data Analyst",
+    "team": "Business Intelligence",
+    "mentor": "Emmy Quill, Analytics Lead",
+    "quote": "A number is useful only when its definition, denominator and limitations are understood.",
+    "context": "A fictional analytics consultancy producing operational reports from synthetic transaction and customer datasets.",
+    "duties": [
+      "Inspect datasets for missing values, duplicate identifiers and inconsistent definitions.",
+      "Calculate KPIs using documented inclusion rules and appropriate denominators.",
+      "Validate joins, totals and report consistency before publication.",
+      "Communicate trends, assumptions and uncertainty in reproducible analysis records."
+    ],
+    "policy": [
+      "Use only approved datasets; minimize personal information.",
+      "Never fabricate values, silently remove inconvenient records or inflate metrics.",
+      "Preserve original data and document transformations.",
+      "Escalate unresolved discrepancies before publishing business decisions."
+    ],
+    "deliver": "Cleaned-data methodology, calculations, validation evidence and analytical report."
+  },
+  "software": {
+    "company": "Turing Forge Labs",
+    "person": "Linus Aster",
+    "role": "Junior QA Engineer",
+    "team": "Product Engineering & Quality",
+    "mentor": "Grace Vector, QA Lead",
+    "quote": "A release is ready when evidence supports it, not when a deadline demands it.",
+    "context": "A fictional software product company maintaining customer-facing applications. Your work detects defects and supports evidence-based release decisions.",
+    "duties": [
+      "Translate requirements into reproducible test fixtures and acceptance criteria.",
+      "Reproduce defects, record expected versus observed behavior and isolate conditions.",
+      "Verify simulated fixes with positive, negative, boundary and accessibility tests.",
+      "Document regression evidence and advise whether release gates should remain closed."
+    ],
+    "policy": [
+      "Use synthetic test data and approved environments only.",
+      "Never deploy unreviewed changes or suppress failed tests.",
+      "Protect credentials and source code; follow defect reporting procedures.",
+      "Escalate security, data-loss and accessibility defects through the release owner."
+    ],
+    "deliver": "Defect report, reproduction steps, test matrix, regression evidence and release recommendation."
+  },
+  "comms": {
+    "company": "Agora Helios Services",
+    "person": "Sofia Echo",
+    "role": "Client Support Associate",
+    "team": "Customer Experience & Service Operations",
+    "mentor": "Cicero Dawn, Service Manager",
+    "quote": "Clarity, accuracy and ownership matter more than an impressive promise.",
+    "context": "A fictional customer service organization handling billing questions, service interruptions and escalated requests.",
+    "duties": [
+      "Acknowledge customer concerns and establish the verified facts of each case.",
+      "Record service impact, responsible owner, deadlines and update commitments.",
+      "Draft professional messages that distinguish known facts from uncertainty.",
+      "Escalate unresolved cases, privacy requests and disputes to authorized teams."
+    ],
+    "policy": [
+      "Verify identity before sharing account information.",
+      "Never promise unapproved refunds, fixes or resolution times.",
+      "Use respectful language and preserve contact history.",
+      "Follow privacy requirements and escalation ownership; report abusive or unsafe situations."
+    ],
+    "deliver": "Case record, factual customer response, escalation owner and next update checkpoint."
+  },
+  "finance": {
+    "company": "Medici Aurora Finance",
+    "person": "Luca Orion",
+    "role": "Finance Operations Assistant",
+    "team": "Accounting & Internal Controls",
+    "mentor": "Amara Ledger, Finance Controller",
+    "quote": "Every balance must be traceable to evidence; every exception must remain visible.",
+    "context": "A fictional finance operations department maintaining payment records, cash ledgers and departmental budgets.",
+    "duties": [
+      "Reconcile ledgers against bank statements and supporting transactions.",
+      "Calculate expense, budget and receivable variances using documented evidence.",
+      "Identify duplicate payments, unsupported claims and overdue items.",
+      "Prepare exception reports and route financial decisions for authorized approval."
+    ],
+    "policy": [
+      "Maintain separation of preparation, review and approval.",
+      "Never invent balancing entries, alter receipts or bypass payment controls.",
+      "Treat financial and customer data as confidential.",
+      "Escalate unexplained differences, suspected fraud and unsupported transactions."
+    ],
+    "deliver": "Reconciliation worksheet, variance analysis, evidence references and approval status."
+  },
+  "research": {
+    "company": "Alexandria Horizon Institute",
+    "person": "Iona Faraday",
+    "role": "Research Assistant",
+    "team": "Experimental Design & Evaluation",
+    "mentor": "Elias Curie, Research Supervisor",
+    "quote": "A finding earns credibility through transparent methods, uncertainty and independent verification.",
+    "context": "A fictional research institute studying learning interventions using synthetic participant data and controlled experimental protocols.",
+    "duties": [
+      "Define research questions, measurable outcomes and comparison conditions.",
+      "Audit sample composition, baseline differences, missing outcomes and data provenance.",
+      "Calculate descriptive outcomes and distinguish observations from causal claims.",
+      "Document protocols, limitations, reproducibility and proposed replication."
+    ],
+    "policy": [
+      "Respect informed consent and confidentiality; use only approved synthetic records.",
+      "Never fabricate observations, conceal attrition or selectively report outcomes.",
+      "Preserve protocols and record deviations transparently.",
+      "Escalate ethical concerns and unsupported claims to the research supervisor."
+    ],
+    "deliver": "Research notebook, analysis, methodological limitations and reproducible report."
+  }
 };
-function workplace(dept){
- const w=workplaces[dept];if(!w)return el("div");const [company,role,team,duties]=w.slice(0,4);
- return add(el("article","","panel workplace"),el("p",tr("DAY 01 / EMPLOYEE ONBOARDING","দিন ০১ / কর্মী পরিচিতি"),"eyebrow"),el("h2",role),el("p",company+" · "+team,"workplace-company"),el("p",tr("You are John Doe, a newly joined intern. Your supervisor assigns realistic work orders in this fictional workplace. Treat each assignment as professional work, not an exam.","আপনি জন ডো, সদ্য যোগদানকারী শিক্ষানবিশ। কাল্পনিক কর্মক্ষেত্রে তত্ত্বাবধায়ক বাস্তবসম্মত কাজ দেন। প্রতিটি কাজ পেশাদারভাবে সম্পন্ন করুন।")),el("h3",tr("Your responsibilities","আপনার দায়িত্ব")),el("p",duties),el("h3",tr("Suggested internship schedule","প্রস্তাবিত ইন্টার্নশিপ সময়সূচি")),el("p",tr("Weeks 1–2: onboarding and guided practice. Weeks 3–6: independent assignments and troubleshooting. Weeks 7–10: project documentation, retries and review. This is a suggested study plan, not a verified duration; work at your own pace.","১–২ সপ্তাহ: পরিচিতি ও নির্দেশিত অনুশীলন। ৩–৬ সপ্তাহ: স্বাধীন কাজ ও সমস্যা সমাধান। ৭–১০ সপ্তাহ: প্রকল্প নথি, পুনরায় চেষ্টা ও পর্যালোচনা। এটি প্রস্তাবিত পরিকল্পনা, যাচাইকৃত সময়কাল নয়।")),el("h3",tr("Rules of engagement","কাজের নিয়ম")),el("p",tr("Use only supplied synthetic evidence and authorized simulated actions. Record observations, actions, verification and next steps. Never use real credentials or access external systems.","শুধু প্রদত্ত কৃত্রিম প্রমাণ ও অনুমোদিত সিমুলেটেড পদক্ষেপ ব্যবহার করুন। পর্যবেক্ষণ, পদক্ষেপ, যাচাই ও পরবর্তী কাজ লিখুন। প্রকৃত পাসওয়ার্ড বা বাইরের সিস্টেম ব্যবহার করবেন না।")));
+function workplace(dept,compact=false){
+ const w=workplaces[dept];if(!w)return el("div");
+ const n=el("article","","panel workplace role-brief");n.dataset.track=dept;
+ const head=add(el("div","","role-banner"),el("p","DAY 01 / FICTIONAL EMPLOYER","eyebrow"),el("h2",w.company),el("p",w.role+" · "+w.team,"role-title"),el("p",w.person+" / New intern · Reports to "+w.mentor,"role-person"));
+ const quote=el("blockquote",w.quote,"role-quote");
+ n.append(head,quote);
+ const detail=el("details","","role-detail");detail.open=!compact;detail.append(el("summary","Professional role handbook / responsibilities and code of conduct"));
+ const section=(title,items)=>add(el("section","","role-section"),el("h3",title),add(el("ul"),...items.map(x=>el("li",x))));
+ detail.append(el("p",w.context),section("What this job actually does",w.duties),section("Company policy & professional code of conduct",w.policy),section("Required work product",[w.deliver]),section("Universal training rules",["All companies, staff identities and evidence are fictional; this is simulated training, not employment.","Use only authorized actions within the platform. Do not access real systems or submit personal information.","Write original reports, acknowledge uncertainty, communicate respectfully and escalate beyond your authority."]),section("Suggested internship schedule",["Weeks 1–2: onboarding and guided practice.","Weeks 3–6: independent labs and evidence analysis.","Weeks 7–10: project documentation, retries and review. Suggested pace only; duration is not verified."]));
+ n.append(detail);return n;
 }
 function reportEditor(ta){
  const status=el("span","","small paste-status");status.setAttribute("role","status");ta.parentElement.append(status);
