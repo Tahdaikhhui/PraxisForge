@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=43"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=44"
         page.get_by_text("Online learning",exact=True).wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -213,6 +213,10 @@ try:
         with page.expect_download() as q: qa.get_by_role("button",name="Download certificate (SVG)").click()
         assert "TEST CERTIFICATE / SPECIMEN" in Path(q.value.path()).read_text()
         assert "Founder &amp; Academy Director" in Path(q.value.path()).read_text()
+        assert 'id="praxisforge-official-logo"' in Path(q.value.path()).read_text()
+        assert 'id="academy-signature"' in Path(q.value.path()).read_text()
+        import xml.etree.ElementTree as ET
+        ET.fromstring(Path(q.value.path()).read_text())
         assert "CERTIFICATE OF PRACTICAL INTERNSHIP COMPLETION" in Path(q.value.path()).read_text()
         assert "CREDENTIAL ID" in Path(q.value.path()).read_text()
         with page.expect_download() as q: qa.get_by_role("button",name="Download credential record (JSON)").click()
