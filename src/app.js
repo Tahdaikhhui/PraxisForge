@@ -352,9 +352,11 @@ root.replaceChildren(link(tr("← All curricula","← সব পাঠক্র�
 }
 
 const HUB="https://tahdaikhhui.github.io/Tohkkhui-Learning-Hub/";
+const hubDomain={it:"cs-fundamentals",cyber:"cybersecurity",software:"programming",analytics:"data-science",ops:"systems-thinking",finance:"tech-startup",comms:"tech-startup",research:"systems-thinking"};
+function hubLibrary(dept){return HUB+(hubDomain[dept]?"?domain="+encodeURIComponent(hubDomain[dept]):"")+"#library";}
 const studyMap={it:"Computer Science, Cloud & DevOps, System Design",cyber:"Cybersecurity, Computer Science",software:"Programming, Web Development, System Design",analytics:"Data Science, Machine Learning",ops:"Systems Thinking, Entrepreneurship",finance:"Systems Thinking, Entrepreneurship (supplemental; not accounting training)",comms:"Entrepreneurship, Systems Thinking (supplemental; not communication training)",research:"Data Science, Computer Science, Systems Thinking"};
 function learningBridge(dept){
- const n=add(el("article","","panel knowledge-bridge"),el("p","TOHKHHUI × PRAXISFORGE / LEARNING BRIDGE","eyebrow"),el("h2","Build knowledge before applying it"),el("p",dept?"Suggested learning areas: "+studyMap[dept]:"Explore the companion open learning ecosystem. Study foundations, recall concepts and apply them to your workplace assignments."),add(el("div","","actions"),link("Explore free resource library ↗",HUB+"#library","button primary"),link("Structured learning pathways ↗",HUB+"#paths"),link("Study studio ↗",HUB+"#study-studio")));n.append(el("p","Companion website opens in this tab. Learning progress is separate. External resource availability and terms may vary.","small"));return n;
+ const n=add(el("article","","panel knowledge-bridge"),el("p","TOHKHHUI × PRAXISFORGE / LEARNING BRIDGE","eyebrow"),el("h2","Build knowledge before applying it"),el("p",dept?"Suggested learning areas: "+studyMap[dept]:"Explore the companion open learning ecosystem. Study foundations, recall concepts and apply them to your workplace assignments."),add(el("div","","actions"),link("Explore free resource library ↗",hubLibrary(dept),"button primary"),link("Structured learning pathways ↗",HUB+"#paths"),link("Study studio ↗",HUB+"#study-studio")));n.append(el("p","Companion website opens in this tab. Learning progress is separate. External resource availability and terms may vary.","small"));return n;
 }
 function knowledgeLibrary(dept){
  const notes=globalThis.PF_LIBRARY||[],root=el("section","","pf-library"),title=el("div","","pf-library-title"),controls=el("div","","pf-library-controls"),result=el("div","","pf-library-results"),count=el("p","","small");
@@ -377,7 +379,7 @@ function knowledgeLibrary(dept){
  root.append(title,controls,count,result);render();return root;
 }
 function resources(dept){
- const n=$("resourceContent");n.replaceChildren(knowledgeLibrary(dept),learningBridge(),add(el("div","","grid two"),...Object.entries(P.departments).map(([id,d])=>{const q=add(el("article","","panel resource-track"),el("span",d.icon,"dept-icon"),el("h2",d.name.en),el("p",studyMap[id]),link("Find resources ↗",HUB+"#library"),link("Return to internship","#curriculum/"+id));q.dataset.track=id;return q;})));
+ const n=$("resourceContent");n.replaceChildren(knowledgeLibrary(dept),learningBridge(),add(el("div","","grid two"),...Object.entries(P.departments).map(([id,d])=>{const q=add(el("article","","panel resource-track"),el("span",d.icon,"dept-icon"),el("h2",d.name.en),el("p",studyMap[id]),link("Find resources ↗",hubLibrary(id)),link("Return to internship","#curriculum/"+id));q.dataset.track=id;return q;})));
 }
 
 function certificates(id){const root=$("certificateContent");const tracks=Object.keys(P.departments);const selected=tracks.includes(id)?[id]:tracks.sort((a,b)=>Number(E.credential(data,b).eligible)-Number(E.credential(data,a).eligible));root.replaceChildren(link("← Skill passport","#passport"),...(selected.length===1?[link("All internship certificates","#certificates")]:[]),...selected.map(dept=>certificatePanel(dept)));}
