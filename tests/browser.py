@@ -207,7 +207,7 @@ try:
         # Verify isolated QA certificate path, including watermark and unchanged actual progress.
         original=page.evaluate("()=>localStorage.getItem('praxisforge-progress-v1')")
         page.evaluate("()=>document.querySelector('#passportContent').append(PF_CERTIFICATE_TEST('analytics'))")
-        qa=page.locator(".pf-award").last
+        qa=page.locator("#passportContent > .pf-award[data-track=analytics]")
         qa.get_by_role("textbox",name="Learner name for certificate").fill("QA Test Learner")
         qa.get_by_role("button",name="Generate my certificate").click()
         with page.expect_download() as q: qa.get_by_role("button",name="Download certificate (SVG)").click()
