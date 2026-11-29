@@ -302,8 +302,15 @@ const captureSession=(()=>{const a=new Uint8Array(8);crypto.getRandomValues(a);r
 function protectionMark(m){
  const n=el("div","","integrity-banner");n.append(el("strong","Original work required"),el("p","Training material • PraxisForge • "+m.id+" • Session "+captureSession,"small"),el("p","Copying assessment material is discouraged. Type responses yourself. Screenshot and camera capture cannot be reliably prevented by a website.","small"));return n;
 }
-document.addEventListener("copy",e=>{const selection=window.getSelection();const node=selection?.anchorNode;const target=node?.nodeType===1?node:node?.parentElement;if(target?.closest("#caseContent .caseLayout, #caseContent .role-brief")&&!target.closest("input,textarea,select")){e.preventDefault();notice("Assessment material is protected against ordinary clipboard copying. Use the provided evidence export where available.");}});
-document.addEventListener("dragstart",e=>{if(e.target instanceof Element&&e.target.closest("#caseContent .caseLayout, #caseContent .role-brief")&&!e.target.closest("input,textarea,select"))e.preventDefault();});
+
+// Site-wide content-copy deterrence. Editable controls and explicit exports remain available.
+function editableTarget(e){return e.target instanceof Element&&!!e.target.closest("input,textarea,select,[contenteditable=true]");}
+function protectedCopy(e){if(editableTarget(e))return; e.preventDefault();notice("PraxisForge learning materials are protected from ordinary copying. Use authorized downloads for your own work.");}
+document.addEventListener("copy",protectedCopy,true);
+document.addEventListener("cut",protectedCopy,true);
+document.addEventListener("dragstart",e=>{if(!editableTarget(e))e.preventDefault();},true);
+document.addEventListener("contextmenu",e=>{if(!editableTarget(e)&&e.target instanceof Element&&e.target.closest("main,header,footer"))e.preventDefault();},true);
+document.addEventListener("selectstart",e=>{if(!editableTarget(e)&&e.target instanceof Element&&e.target.closest("main,header,footer"))e.preventDefault();},true);
 function commandLab(m,r){
  const n=add(el("section","","command-lab"),el("p",tr("WORKSTATION / SAFE SIMULATION","ওয়ার্কস্টেশন / নিরাপদ সিমুলেশন"),"eyebrow"),el("h3",tr("Execute a lab command","ল্যাব কমান্ড চালান")),el("p",tr("Type an action identifier from the command reference. Commands change only this synthetic scenario; this is not an operating-system shell.","কমান্ড রেফারেন্স থেকে অ্যাকশন আইডি লিখুন। কমান্ড শুধু এই কৃত্রিম দৃশ্য বদলায়; এটি আসল অপারেটিং সিস্টেম নয়।"),"small"));
  const ref=el("details");ref.append(el("summary",tr("Command reference","কমান্ড রেফারেন্স")),el("pre",m.actions.map(a=>a.id+" — "+loc(a.label)).join("\n"),"evidence"));const label=el("label",tr("Command","কমান্ড")),input=el("input");input.type="text";input.autocomplete="off";input.spellcheck=false;input.maxLength=100;input.placeholder="forge> ";label.append(input);const msg=el("p","","small");msg.setAttribute("role","status");const run=()=>{const id=input.value.trim().toLowerCase(),a=m.actions.find(x=>x.id===id);if(!a){msg.textContent=tr("Unknown command. Consult the reference.","অজানা কমান্ড। রেফারেন্স দেখুন।");return;}if(history.length>=40||(a.sets.length>0&&a.sets.every(k=>r.state.includes(k)))){msg.textContent=tr("Action already completed or session limit reached.","পদক্ষেপ সম্পন্ন অথবা সীমা পূর্ণ।");return;}history.push(a.id);renderCase();};input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();run();}};n.append(ref,label,btn(tr("Run command","কমান্ড চালান"),run,"primary"),msg);return n;
