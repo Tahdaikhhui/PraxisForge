@@ -99,7 +99,7 @@ try:
         page.locator('nav a[href="#curriculum"]').click()
         assert page.locator("#curriculumContent article").count()==8
         page.locator('#curriculumContent a[href="#curriculum/analytics"]').click()
-        assert page.get_by_text("Worked example").is_visible()
+        assert page.locator("#curriculumContent").get_by_role("heading",name="Worked example",exact=True).is_visible()
         assert page.get_by_role("heading",name="Al-Khwarizmi Nova Analytics",exact=True).is_visible()
         assert page.get_by_role("heading",name="Company policy & professional code of conduct",exact=True).is_visible()
         assert page.locator(".path-row").count()==14
