@@ -8,7 +8,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from urllib.parse import quote
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import json
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -38,13 +38,12 @@ with TemporaryDirectory() as temp:
                 assert links,domain
                 for href in links:
                     page.goto(url+href)
-                    page.locator("#missionDashboard").wait_for(state="visible")
-                    assert page.locator("#subdomain").input_value()
+                    expect(page.locator("#missionDashboard")).to_be_visible()
+                    expect(page.locator("#subdomain")).not_to_have_value("")
                     assert page.locator("#missions article").count()>0,(domain,href)
             for m in missions:
                 page.goto(url+"#case/"+m["id"])
-                page.locator("#caseContent h1").wait_for(state="visible")
-                assert page.locator("#caseContent h1").inner_text()==m["title"],m["id"]
+                expect(page.locator("#caseContent h1")).to_have_text(m["title"])
                 if m["kind"]=="decision":
                     for i,s in enumerate(m["steps"]):
                         page.locator('#caseContent input[name="choice"]').nth(s["correct"]).check()
