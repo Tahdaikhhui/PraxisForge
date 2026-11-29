@@ -41,7 +41,7 @@ try:
         for event in ["copy","cut","contextmenu","selectstart","dragstart"]:
             assert page.locator("main").evaluate("(e,t)=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))",event)
         assert page.evaluate("""()=>localStorage.getItem("praxisforge-language")===null""")
-        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=55"
+        assert page.locator("script[src*=\"src/app.js\"]").get_attribute("src")=="src/app.js?release=56"
         page.get_by_text("Online learning",exact=True).wait_for(timeout=15000)
         assert page.locator("footer a[href=\"trust.html#privacy\"]").count()==1
         page.goto(URL+"trust.html#privacy")
@@ -219,7 +219,14 @@ try:
         assert 'id="certificate-qr"' in Path(q.value.path()).read_text()
         assert 'does not confer an earned professional qualification' in Path(q.value.path()).read_text()
         import xml.etree.ElementTree as ET
-        ET.fromstring(Path(q.value.path()).read_text())
+        root_svg=ET.fromstring(Path(q.value.path()).read_text())
+        import base64, hashlib
+        art=root_svg.find(".//{http://www.w3.org/2000/svg}image[@id='official-certificate-artwork']")
+        assert art is not None
+        assert hashlib.sha256(base64.b64decode(art.attrib["href"].split(",",1)[1])).hexdigest()=="1ec5e7844cee277ef0855554ca4fec0da913264d080f7a59a005572c78b95bf1"
+        assert "SCAN TO CHECK STATUS" not in Path(q.value.path()).read_text()
+        assert 'fill="#22272d"' in Path(q.value.path()).read_text()
+        qa.locator(".pf-certificate-preview").screenshot(path=str(OUT/"certificate-layout.png"))
         assert "CERTIFICATE OF PRACTICAL" not in Path(q.value.path()).read_text()
         assert "required assignments completed" not in Path(q.value.path()).read_text()
         assert "CREDENTIAL REFERENCE" in Path(q.value.path()).read_text()
