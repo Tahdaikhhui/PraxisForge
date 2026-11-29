@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="praxisforge-shell-21", RELEASE="21";
+const CACHE="praxisforge-shell-22", RELEASE="22";
 const VERSIONED=["style.css","src/content.js","src/expansion.js","src/practical.js","src/guides.js","src/engine.js","src/app.js","manifest.webmanifest","assets/mark.svg","assets/fieldwork.svg"];
 const FILES=["./","./index.html",...VERSIONED.map(x=>"./"+x+"?release="+RELEASE),"./assets/icon-192.svg","./assets/icon-512.svg"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES.map(x=>new Request(x,{cache:"reload"})));await self.skipWaiting();})()));
