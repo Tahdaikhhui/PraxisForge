@@ -21,6 +21,13 @@ with TemporaryDirectory() as temp:
             page.on("pageerror",lambda error:errors.append(str(error)))
             page.goto(url)
             assert page.locator(".project-card").count()==8
+            assert page.locator("html").get_attribute("lang")=="en"
+            assert not any("\u0980" <= ch <= "\u09ff" for ch in page.locator("body").inner_text())
+            for domain in ["it","cyber","ops","analytics","software","comms","finance","research"]:
+                page.goto(url+"#"+domain)
+                page.locator("#projectBody table").wait_for(state="visible")
+                assert not any("\u0980" <= ch <= "\u09ff" for ch in page.locator("#workspace").inner_text()),domain
+            page.goto(url)
             page.get_by_role("link",name="Open project →").first.click()
             assert page.get_by_role("heading",name="Service desk: restore a disrupted working day").is_visible()
             assert page.get_by_label("Disposition for SD-101").is_disabled()

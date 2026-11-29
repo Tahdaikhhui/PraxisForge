@@ -44,6 +44,7 @@ with TemporaryDirectory() as temp:
             for m in missions:
                 page.goto(url+"#case/"+m["id"])
                 expect(page.locator("#caseContent h1")).to_have_text(m["title"])
+                assert not any("\u0980" <= ch <= "\u09ff" for ch in page.locator("#caseContent").inner_text()),m["id"]
                 if m["kind"]=="decision":
                     for i,s in enumerate(m["steps"]):
                         page.locator('#caseContent input[name="choice"]').nth(s["correct"]).check()
